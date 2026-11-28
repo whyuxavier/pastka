@@ -75,7 +75,23 @@ function playerFinal(){return `<div class="eyebrow">Фінал</div><h1>Дяку
 function render(){if(!room){home();return}if(role==='host'){app.innerHTML=state.phase==='lobby'?hostLobby():state.phase==='final'?hostFinal():hostGame();bindHost()}else{app.innerHTML=state.phase==='lobby'?playerLobby():state.phase==='final'?playerFinal():playerGame();bindPlayer()}}
 async function updateState(next){const hostKey=localStorage.getItem('ts-host-'+room.code);const {error}=await sb.rpc('ts_host_update_state',{p_room_id:room.id,p_host_key:hostKey,p_game_state:next});if(error)throw error;state=next;room.game_state=next;render()}
 function bindHost(){const copy=$('#copy');if(copy)copy.onclick=()=>navigator.clipboard?.writeText(room.code);const start=$('#start');if(start)start.onclick=()=>beginRound(0);const show=$('#show');if(show)show.onclick=showCards;const reveal=$('#reveal');if(reveal)reveal.onclick=scoreRound;const next=$('#next');if(next)next.onclick=()=>state.round===QUESTIONS.length-1?updateState({...state,phase:'final'}):beginRound(state.round+1);const again=$('#again');if(again)again.onclick=async()=>{for(const p of players){const hostKey=localStorage.getItem('ts-host-'+room.code);await sb.rpc('ts_host_set_score',{p_room_id:room.id,p_host_key:hostKey,p_player_id:p.id,p_score:0})};await sb.from('ts_answers').delete().eq('room_id',room.id);await sb.from('ts_votes').delete().eq('room_id',room.id);await updateState({phase:'lobby',round:0,round_key:'',cards:[],last_delta:{}})}}
-async function beginRound(i){const rk=makeId();await updateState({phase:'collect',round:i,round_key:rk,cards:[],last_delta:{}})}
+async function beginRound(i){
+  try {
+    const rk = makeId();
+
+    await updateState({
+      phase: 'collect',
+      round: i,
+      round_key: rk,
+      cards: [],
+      last_delta: {}
+    });
+
+  } catch (e) {
+    console.error('Помилка початку гри:', e);
+    alert('Не вдалося почати гру:\n' + e.message);
+  }
+}
 async function showCards(){const q=QUESTIONS[state.round],list=[{text:q.a,kind:'truth',author:'',author_id:null}];for(const a of answers.filter(x=>x.round_key===state.round_key)){const text=a.answer.trim();if(!text||norm(text)===norm(q.a)||list.some(x=>norm(x.text)===norm(text)))continue;list.push({text,kind:'fake',author:players.find(p=>p.id===a.player_id)?.nickname||'Гравець',author_id:a.player_id})}if(list.length===1){}if(q.d&&!list.some(x=>norm(x.text)===norm(q.d)))list.push({text:q.d,kind:'host',author:'',author_id:null});await updateState({...state,phase:'vote',cards:shuffle(list)})}
 async function scoreRound(){const delta={};for(const v of votes.filter(x=>x.round_key===state.round_key)){const c=state.cards[v.card_index];if(!c)continue;delta[v.player_id]=(delta[v.player_id]||0)+(c.kind==='truth'?2:c.kind==='host'?-1:0);if(c.kind==='fake'&&c.author_id&&c.author_id!==v.player_id)delta[c.author_id]=(delta[c.author_id]||0)+1}for(const [id,d] of Object.entries(delta)){const p=players.find(x=>x.id===id);if(p){const hostKey=localStorage.getItem('ts-host-'+room.code);const {error}=await sb.rpc('ts_host_set_score',{p_room_id:room.id,p_host_key:hostKey,p_player_id:id,p_score:(p.score||0)+d});if(error)throw error}}await updateState({...state,phase:'reveal',last_delta:delta})}
 function bindPlayer(){const send=$('#send');if(send)send.onclick=async()=>{const text=$('#answer').value.trim();if(!text)return $('#answer').focus();const {error}=await sb.from('ts_answers').upsert({room_id:room.id,player_id:me.id,round_key:state.round_key,answer:text},{onConflict:'room_id,round_key,player_id'});if(error)alert(error.message);else render()};const edit=$('#edit');if(edit)edit.onclick=async()=>{await sb.from('ts_answers').delete().eq('room_id',room.id).eq('player_id',me.id).eq('round_key',state.round_key);render()};app.querySelectorAll('[data-vote]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('ts_votes').upsert({room_id:room.id,player_id:me.id,round_key:state.round_key,card_index:+b.dataset.vote},{onConflict:'room_id,round_key,player_id'});if(error)alert(error.message);else render()})}
