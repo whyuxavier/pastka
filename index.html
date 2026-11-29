@@ -34,7 +34,7 @@ i{font-style:normal}
 .blank{display:inline-block;width:2.4em;height:.9em;border-bottom:.13em solid var(--pink);border-radius:2px;margin:0 .08em;vertical-align:baseline}
 button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--pink-d);outline-offset:3px}
-h1,h2,.logo,.code,.code-input,.delta,.score,.letter,.chip b,.team-total b,.scoring b,.podium-score{font-family:Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,.logo,.code,.code-input,.delta,.score,.letter,.chip b,.scoring b,.podium-score{font-family:Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 
 /* Header */
 header{width:min(100% - 32px,640px);margin:0 auto;padding:16px 0 8px;display:flex;align-items:center;gap:12px}
@@ -76,12 +76,6 @@ input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 4px #f7a6c440
 .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;font-weight:700}
 .divider::before,.divider::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
 
-/* Segmented team picker */
-.segmented{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:20px;background:var(--field)}
-.segmented button{min-height:50px;border-radius:15px;background:transparent;font-weight:800;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px}
-.segmented button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
-.tdot{width:12px;height:12px;border-radius:50% 45% 55% 50%;flex:none}
-.tdot.A{background:var(--pink)}.tdot.B{background:var(--blue)}
 
 /* Room code */
 .code{font-weight:900;font-size:clamp(42px,13vw,66px);line-height:1;letter-spacing:.14em;text-align:center;padding:8px 0 4px;margin-right:-.14em;background:linear-gradient(100deg,var(--pink-d),var(--orange-d) 55%,var(--blue-d));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -93,13 +87,6 @@ input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 4px #f7a6c440
 .player .score{color:var(--pink-d);font-size:15px;font-weight:700}
 .player.me{box-shadow:inset 0 0 0 2px var(--yellow),0 2px 8px -4px #c9a08a55}
 .empty{color:var(--muted);text-align:center;padding:14px;font-size:14px}
-.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.team-total{border-radius:var(--blob);padding:16px;display:flex;flex-direction:column;gap:4px;box-shadow:var(--shadow)}
-.team-total.A{background:radial-gradient(120% 120% at 20% 0,#fff 0,#ffe3ee 70%)}
-.team-total.B{background:radial-gradient(120% 120% at 20% 0,#fff 0,#e1f2fc 70%)}
-.team-total b{font-size:28px;font-weight:700}
-.team-total span{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--muted)}
-.team-total.win{box-shadow:inset 0 0 0 2.5px var(--yellow),var(--shadow)}
 
 /* Progress */
 .progress{display:flex;flex-direction:column;gap:8px}
@@ -124,7 +111,6 @@ button.choice:hover:not(:disabled){background:#fff;transform:translateY(-1px)}
 .choice.truth small{color:var(--mint-d)}
 .choice.host{background:radial-gradient(120% 140% at 10% 0,#fff,#ffe4d2);box-shadow:inset 0 0 0 2.5px var(--orange),var(--shadow)}
 .choice.host small{color:var(--orange-d)}
-.choice.picked::after{content:"твій вибір";margin-left:auto;flex:none;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--pink-d)}
 
 .chip{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;background:var(--surface);box-shadow:var(--shadow);font-size:14px;font-weight:800}
 .chip b{color:var(--pink-d);font-size:14px}
@@ -176,8 +162,25 @@ button.choice:hover:not(:disabled){background:#fff;transform:translateY(-1px)}
 /* Panel */
 /* Avatars & readiness */
 .avatar{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50% 46% 52% 48%;font-size:15px;font-weight:900;color:var(--ink)}
-.avatar.A{background:radial-gradient(circle at 30% 25%,#fff,var(--pink) 75%)}
-.avatar.B{background:radial-gradient(circle at 30% 25%,#fff,var(--blue) 75%)}
+.avatar.c0{background:radial-gradient(circle at 30% 25%,#fff,var(--pink) 75%)}
+.avatar.c1{background:radial-gradient(circle at 30% 25%,#fff,var(--blue) 75%)}
+.avatar.c2{background:radial-gradient(circle at 30% 25%,#fff,var(--yellow) 75%)}
+.avatar.c3{background:radial-gradient(circle at 30% 25%,#fff,var(--mint) 75%)}
+.avatar.c4{background:radial-gradient(circle at 30% 25%,#fff,var(--lilac) 75%)}
+.avatar.c5{background:radial-gradient(circle at 30% 25%,#fff,var(--orange) 75%)}
+/* Round breakdown */
+.choice.reveal{flex-direction:column;align-items:stretch;gap:10px}
+.choice-top{display:flex;align-items:center;gap:14px}
+.pts{margin-left:auto;flex:none;font-weight:900;font-size:15px;padding:4px 11px;border-radius:99px;background:#ffffffd9;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pts.plus{color:var(--mint-d)}.pts.minus{color:var(--red)}.pts.zero{color:var(--muted)}
+.voters{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--muted);padding-left:50px}
+.vchip{display:inline-flex;align-items:center;gap:6px;padding:3px 11px 3px 3px;border-radius:99px;background:#ffffffd9;color:var(--ink)}
+.vchip .avatar{width:22px;height:22px;font-size:11px}
+.vchip.me{box-shadow:inset 0 0 0 2px var(--yellow)}
+.reasons{display:flex;flex-direction:column;gap:8px}
+.reason{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px 20px 15px 19px;background:var(--surface);box-shadow:0 2px 8px -4px #c9a08a55;font-weight:700;font-size:15px}
+.gain{font-weight:900;font-size:13px;padding:2px 9px;border-radius:99px;background:var(--field);font-variant-numeric:tabular-nums}
+.gain.plus{color:var(--mint-d);background:#d6f4e5}.gain.minus{color:var(--red);background:#ffe1e3}
 .chip .avatar{width:26px;height:26px;font-size:12px;margin-left:-8px}
 .who{display:flex;flex-wrap:wrap;gap:8px}
 .who span{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:99px;background:var(--surface);box-shadow:0 2px 8px -4px #c9a08a55;font-size:14px;font-weight:800;color:var(--muted);transition:background .2s,color .2s}
@@ -209,6 +212,8 @@ dialog.qr[open]{animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
   body.is-host .lobby-code .code{font-size:110px}
   body.is-host .player{font-size:18px;padding:14px 18px}
   body.is-host .who span{font-size:17px}
+  body.is-host .voters{font-size:15px}
+  body.is-host .vchip .avatar{width:26px;height:26px;font-size:12px}
   body.is-host .btn.block{max-width:420px;align-self:center}
 }
 
@@ -336,7 +341,9 @@ const QUESTIONS = [
   {q:'Фламінго рожеві, бо ___.', a:'їдять рачків і водорості з рожевими пігментами', d:'так відбивається сонце від солоної води'},
   {q:'Морські видри під час сну ___.', a:'тримаються за лапки, щоб їх не рознесло течією', d:'закопуються в мокрий пісок'},
   {q:'З точки зору ботаніки банани — це ___.', a:'ягоди', d:'горіхи'},
-  {q:'У восьминога ___ серця.', a:'три', d:'два'}
+  {q:'У восьминога ___ серця.', a:'три', d:'два'},
+  // same: можна надіслати таку саму відповідь, як правда чи як інші гравці
+  {q:'Дата народження сьогоднішньої іменинниці — ___.', a:'6 грудня', d:'5 грудня', same:true}
 ];
 
 /* ---------- helpers ---------- */
@@ -346,7 +353,6 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const norm = s => String(s || '').trim().toLowerCase().replace(/[.!?,;:«»"'’]/g, '').replace(/\s+/g, ' ');
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const LETTERS = 'АБВГДЕЄЖЗИІКЛМНОП';
-const TEAM = {A:'Команда 1', B:'Команда 2'};
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v){ try { localStorage.setItem(k, v); } catch {} },
@@ -417,7 +423,7 @@ panel.addEventListener('click', e => { if (e.target === panel) panel.close(); })
 
 /* ---------- state ---------- */
 let sb, room = null, role = '', meId = null, channel = null;
-let players = [], answers = [], votes = [], state = null, team = 'A';
+let players = [], answers = [], votes = [], state = null;
 const me = () => players.find(p => p.id === meId);
 const hostKey = () => store.get('ts-host-' + room.code);
 const roundAnswers = () => answers.filter(a => a.round_key === state.round_key);
@@ -501,22 +507,15 @@ function profile(){
       <div class="head"><span class="kicker">Кімната ${room.code}</span><h1>Як тебе звати?</h1></div>
       <div class="card">
         <input id="nickname" maxlength="22" placeholder="Твоє ім’я" autocomplete="nickname" enterkeyhint="go">
-        <div class="segmented" role="group" aria-label="Команда">
-          ${['A','B'].map(t => `<button data-team="${t}" aria-pressed="${team === t}"><i class="tdot ${t}"></i>${TEAM[t]}</button>`).join('')}
-        </div>
       </div>
       <button class="btn primary block" id="enter">У гру</button>
     </div>`;
   const nick = $('#nickname'); nick.focus();
-  app.querySelectorAll('[data-team]').forEach(b => b.onclick = () => {
-    team = b.dataset.team; sfx.tap();
-    app.querySelectorAll('[data-team]').forEach(x => x.setAttribute('aria-pressed', x === b));
-  });
   nick.onkeydown = e => { if (e.key === 'Enter') $('#enter').click(); };
   $('#enter').onclick = e => act(e.currentTarget, async () => {
     const nickname = nick.value.trim();
     if (!nickname) { nick.focus(); throw new Error('Введи своє ім’я.'); }
-    const { error } = await sb.from('ts_players').insert({ id: meId, room_id: room.id, nickname, team, score: 0 });
+    const { error } = await sb.from('ts_players').insert({ id: meId, room_id: room.id, nickname, team: 'A', score: 0 });
     if (error) throw error;
     await enterRoom();
   });
@@ -569,32 +568,63 @@ document.addEventListener('visibilitychange', () => {
 const sorted = () => [...players].sort((a, b) => (b.score || 0) - (a.score || 0));
 const placeOf = p => 1 + players.filter(x => (x.score || 0) > (p.score || 0)).length;
 const initial = p => (Array.from(String(p.nickname || '?').trim())[0] || '?').toUpperCase();
-const avatar = p => `<i class="avatar ${p.team}" title="${TEAM[p.team] || ''}">${esc(initial(p))}</i>`;
+const avatar = p => `<i class="avatar c${Math.max(0, players.findIndex(x => x.id === p.id)) % 6}">${esc(initial(p))}</i>`;
 const whoIsDone = list => `<div class="who">${players.map(p => `<span class="${list.some(x => x.player_id === p.id) ? 'ok' : ''}">${avatar(p)}${esc(p.nickname)}</span>`).join('')}</div>`;
-const playerList = (list = players, ranked = false) => list.length
+const signed = n => n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0';
+const tone = n => n > 0 ? 'plus' : n < 0 ? 'minus' : 'zero';
+const playerList = (list = players, ranked = false, gains = null) => list.length
   ? `<div class="players">${list.map(p => `
       <div class="player ${p.id === meId ? 'me' : ''}">
         ${ranked ? `<i class="rank r${placeOf(p)}">${placeOf(p)}</i>` : ''}
         ${avatar(p)}
         <span class="name">${esc(p.nickname)}</span>
+        ${gains ? `<span class="gain ${tone(gains[p.id] || 0)}">${signed(gains[p.id] || 0)}</span>` : ''}
         <span class="score">${p.score || 0}</span>
       </div>`).join('')}</div>`
   : `<div class="empty">Поки нікого немає</div>`;
-const teamTotals = () => {
-  const t = ['A','B'].map(k => ({ k, s: players.filter(p => p.team === k).reduce((n, p) => n + (p.score || 0), 0) }));
-  const top = Math.max(t[0].s, t[1].s);
-  return `<div class="teams">${t.map(x => `<div class="team-total ${x.k} ${x.s === top && t[0].s !== t[1].s ? 'win' : ''}"><span><i class="tdot ${x.k}"></i>${TEAM[x.k]}</span><b>${x.s}</b></div>`).join('')}</div>`;
-};
 const progress = (label, n, total) => `
   <div class="progress">
     <div class="progress-top"><span>${label}</span><b>${n} / ${total}</b></div>
     <div class="bar"><i style="width:${total ? Math.min(100, n / total * 100) : 0}%"></i></div>
   </div>`;
-const revealCards = pickedIndex => `<div class="choices">${state.cards.map((c, i) => `
-  <div class="choice ${c.kind === 'truth' ? 'truth' : c.kind === 'host' ? 'host' : ''} ${i === pickedIndex ? 'picked' : ''}">
-    <i class="letter">${LETTERS[i]}</i>
-    <span class="txt">${esc(c.text)}<small>${c.kind === 'truth' ? 'Правда' : c.kind === 'host' ? 'Пастка ведучого' : esc(c.author)}</small></span>
-  </div>`).join('')}</div>`;
+// Cards from older games stored a single author; new ones store a list.
+const authorsOf = c => c.authors || (c.author_id ? [{ id: c.author_id, name: c.author }] : []);
+const nameOf = id => players.find(p => p.id === id)?.nickname || 'Гравець';
+const namesOf = list => list.map(a => esc(a.name)).join(', ');
+const votersOf = i => roundVotes().filter(v => v.card_index === i).map(v => players.find(p => p.id === v.player_id)).filter(Boolean);
+const vchips = list => list.map(p => `<span class="vchip ${p.id === meId ? 'me' : ''}">${avatar(p)}${esc(p.nickname)}</span>`).join('');
+function cardInfo(c, i){
+  const voters = votersOf(i), authors = authorsOf(c);
+  if (c.kind === 'truth') return { label: 'Правда', who: 'Вгадали:', voters, pts: voters.length ? '+2 кожному' : '', tone: 'plus' };
+  if (c.kind === 'host') return { label: 'Пастка ведучого', who: 'Попались:', voters, pts: voters.length ? '−1 кожному' : '', tone: 'minus' };
+  const many = authors.length > 1;
+  return { label: 'Вигадка · ' + namesOf(authors), who: 'Повірили:', voters,
+    pts: voters.length ? `${many ? 'авторам' : esc(authors[0]?.name || '')} +${voters.length}${many ? ' кожному' : ''}` : '', tone: 'plus' };
+}
+const revealCards = () => `<div class="choices">${state.cards.map((c, i) => {
+  const info = cardInfo(c, i);
+  return `<div class="choice reveal ${c.kind === 'truth' ? 'truth' : c.kind === 'host' ? 'host' : ''}">
+    <div class="choice-top">
+      <i class="letter">${LETTERS[i]}</i>
+      <span class="txt">${esc(c.text)}<small>${info.label}</small></span>
+    </div>
+    <div class="voters">${info.voters.length ? `${info.who} ${vchips(info.voters)}` : 'Ніхто не обрав'}${info.pts ? `<span class="pts ${info.tone}">${info.pts}</span>` : ''}</div>
+  </div>`;
+}).join('')}</div>`;
+// Why this player got their points this round.
+function myReasons(){
+  const rows = [], vote = roundVotes().find(v => v.player_id === meId), card = vote ? state.cards[vote.card_index] : null;
+  if (!card) rows.push(['Без голосу', 0]);
+  else if (card.kind === 'truth') rows.push(['Твій вибір — правда', 2]);
+  else if (card.kind === 'host') rows.push(['Твій вибір — пастка ведучого', -1]);
+  else rows.push([`Твій вибір — вигадка: ${namesOf(authorsOf(card))}`, 0]);
+  state.cards.forEach((c, i) => {
+    if (c.kind !== 'fake' || !authorsOf(c).some(a => a.id === meId)) return;
+    const v = votersOf(i);
+    rows.push([v.length ? `Твоїй вигадці повірили: ${v.map(p => esc(p.nickname)).join(', ')}` : 'Твоїй вигадці ніхто не повірив', v.length]);
+  });
+  return `<div class="reasons">${rows.map(([t, n]) => `<div class="reason"><span>${t}</span><span class="pts ${tone(n)}">${signed(n)}</span></div>`).join('')}</div>`;
+}
 const fmtQ = q => esc(q).replace(/(\S*)\s*___(\S*)/, '<span class="nw">$1 <span class="blank" aria-label="пропуск"></span>$2</span>');
 const roundLabel = () => `Раунд ${state.round + 1} / ${QUESTIONS.length}`;
 const waiting = text => `<div class="waiting"><i></i>${text}</div>`;
@@ -650,7 +680,7 @@ function hostView(){
   let body = '';
   if (state.phase === 'collect') body = `${progress('Відповіді', roundAnswers().length, players.length)}${whoIsDone(roundAnswers())}<button class="btn accent block" id="show">Показати варіанти</button>`;
   if (state.phase === 'vote') body = `${revealHidden()}${progress('Голоси', roundVotes().length, players.length)}${whoIsDone(roundVotes())}<button class="btn accent block" id="reveal">Розкрити правду</button>`;
-  if (state.phase === 'reveal') body = `${revealCards(-1)}<div class="stack"><h2>Рахунок</h2>${playerList(sorted())}</div>
+  if (state.phase === 'reveal') body = `${revealCards()}<div class="stack"><h2>Рахунок</h2>${playerList(sorted(), false, state.last_delta || {})}</div>
     <button class="btn primary block" id="next">${state.round >= QUESTIONS.length - 1 ? 'Завершити гру' : 'Наступне питання'}</button>`;
   return `<div class="screen"><div class="head"><span class="kicker">${roundLabel()}</span><h1>${fmtQ(q.q)}</h1></div>${body}</div>`;
 }
@@ -676,7 +706,6 @@ function finalView(isHost){
         <span class="wname">${winners.map(p => esc(p.nickname)).join(' & ')}</span>
         <span class="podium-score">${top} ${pts(top)}</span>
       </div>` : ''}
-      ${teamTotals()}
       <div class="stack"><h2>Рейтинг</h2>${playerList(ranked, true)}</div>
       ${isHost ? `<button class="btn primary block" id="again">Зіграти ще раз</button>` : ''}
       <button class="btn ghost block" id="leave">Вийти з кімнати</button>
@@ -770,13 +799,14 @@ const beginRound = i => updateState({ phase: 'collect', round: i, round_key: uui
 async function showCards(){
   await loadAnswers();
   const q = QUESTIONS[state.round];
-  const list = [{ text: q.a, kind: 'truth', author: '', author_id: null }];
+  const list = [{ text: q.a, kind: 'truth', authors: [] }];
   for (const a of roundAnswers()){
-    const text = a.answer.trim();
-    if (!text || list.some(x => norm(x.text) === norm(text))) continue;
-    list.push({ text, kind: 'fake', author: players.find(p => p.id === a.player_id)?.nickname || 'Гравець', author_id: a.player_id });
+    const text = a.answer.trim(); if (!text) continue;
+    const same = list.find(x => norm(x.text) === norm(text));
+    if (same?.kind === 'fake') same.authors.push({ id: a.player_id, name: nameOf(a.player_id) });  // same fake: shared authorship
+    else if (!same) list.push({ text, kind: 'fake', authors: [{ id: a.player_id, name: nameOf(a.player_id) }] });
   }
-  if (q.d && !list.some(x => norm(x.text) === norm(q.d))) list.push({ text: q.d, kind: 'host', author: '', author_id: null });
+  if (q.d && !list.some(x => norm(x.text) === norm(q.d))) list.push({ text: q.d, kind: 'host', authors: [] });
   await updateState({ ...state, phase: 'vote', cards: shuffle(list) });
 }
 
@@ -786,7 +816,7 @@ async function scoreRound(){
   for (const v of roundVotes()){
     const c = state.cards[v.card_index]; if (!c) continue;
     delta[v.player_id] = (delta[v.player_id] || 0) + (c.kind === 'truth' ? 2 : c.kind === 'host' ? -1 : 0);
-    if (c.kind === 'fake' && c.author_id && c.author_id !== v.player_id) delta[c.author_id] = (delta[c.author_id] || 0) + 1;
+    if (c.kind === 'fake') for (const a of authorsOf(c)) if (a.id !== v.player_id) delta[a.id] = (delta[a.id] || 0) + 1;
   }
   for (const [id, d] of Object.entries(delta)){
     const p = players.find(x => x.id === id); if (!p || !d) continue;
@@ -832,7 +862,7 @@ function playerView(){
        <button class="btn primary block" id="send">Надіслати</button>`;
   if (state.phase === 'vote') body = `
     <div class="choices">${state.cards.map((c, i) => {
-      const own = c.author_id === meId;
+      const own = authorsOf(c).some(a => a.id === meId);
       return `<button class="choice ${vote?.card_index === i ? 'selected' : ''}" data-vote="${i}" ${own ? 'disabled' : ''}>
         <i class="letter">${LETTERS[i]}</i><span class="txt">${esc(c.text)}${own ? '<small>Твоя вигадка</small>' : ''}</span></button>`;
     }).join('')}</div>
@@ -840,7 +870,7 @@ function playerView(){
   if (state.phase === 'reveal'){
     const d = state.last_delta?.[meId] || 0;
     body = `<div class="delta ${d > 0 ? 'plus' : d < 0 ? 'minus' : 'zero'}">${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '0'}</div>
-      ${revealCards(vote ? vote.card_index : -1)}${waiting('Наступне питання скоро')}`;
+      ${myReasons()}${revealCards()}${waiting('Наступне питання скоро')}`;
   }
   return `<div class="screen">${chip}<div class="head"><span class="kicker">${state.phase === 'vote' ? 'Де правда?' : roundLabel()}</span><h1>${fmtQ(q.q)}</h1></div>${body}</div>`;
 }
@@ -852,7 +882,7 @@ function bindPlayer(){
     send.onclick = () => act(send, async () => {
       const text = input.value.trim();
       if (!text) { input.focus(); return; }
-      if (norm(text) === norm(QUESTIONS[state.round].a)) throw new Error('Це і є правда! Вигадай щось інше 😉');
+      if (!QUESTIONS[state.round].same && norm(text) === norm(QUESTIONS[state.round].a)) throw new Error('Це і є правда! Вигадай щось інше 😉');
       const { error } = await sb.from('ts_answers').upsert({ room_id: room.id, player_id: meId, round_key: state.round_key, answer: text }, { onConflict: 'room_id,round_key,player_id' });
       if (error) throw error;
       sfx.tap(); await loadAnswers(); render();
