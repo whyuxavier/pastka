@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
 :root{
   color-scheme:light;
@@ -28,6 +29,9 @@ body{margin:0;min-height:100svh;background:var(--paper);color:var(--ink);font:16
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.35;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .wash{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 button,input{font:inherit;color:inherit}
+i{font-style:normal}
+.nw{white-space:nowrap}
+.blank{display:inline-block;width:2.4em;height:.9em;border-bottom:.13em solid var(--pink);border-radius:2px;margin:0 .08em;vertical-align:baseline}
 button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--pink-d);outline-offset:3px}
 h1,h2,.logo,.code,.code-input,.delta,.score,.letter,.chip b,.team-total b,.scoring b,.podium-score{font-family:Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
@@ -49,7 +53,7 @@ main{flex:1;width:min(100% - 32px,640px);margin:8px auto calc(24px + var(--safe-
 .screen.enter{animation:in .3s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 .kicker{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--orange-d)}
-h1,h2{margin:0;line-height:1.25;font-weight:800}
+h1,h2{margin:0;line-height:1.25;font-weight:800;text-wrap:balance}
 h1{font-size:clamp(25px,6.6vw,35px);font-weight:900;letter-spacing:-.01em}
 h2{font-size:15px;font-weight:700;color:var(--muted)}
 .head{display:flex;flex-direction:column;gap:10px}
@@ -170,6 +174,44 @@ button.choice:hover:not(:disabled){background:#fff;transform:translateY(-1px)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* Panel */
+/* Avatars & readiness */
+.avatar{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50% 46% 52% 48%;font-size:15px;font-weight:900;color:var(--ink)}
+.avatar.A{background:radial-gradient(circle at 30% 25%,#fff,var(--pink) 75%)}
+.avatar.B{background:radial-gradient(circle at 30% 25%,#fff,var(--blue) 75%)}
+.chip .avatar{width:26px;height:26px;font-size:12px;margin-left:-8px}
+.who{display:flex;flex-wrap:wrap;gap:8px}
+.who span{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:99px;background:var(--surface);box-shadow:0 2px 8px -4px #c9a08a55;font-size:14px;font-weight:800;color:var(--muted);transition:background .2s,color .2s}
+.who .avatar{width:28px;height:28px;font-size:12px;filter:grayscale(.7);opacity:.6;transition:.2s}
+.who span.ok{color:var(--ink);background:radial-gradient(120% 140% at 10% 0,#fff,#d6f4e5)}
+.who span.ok .avatar{filter:none;opacity:1}
+.who span.ok::after{content:"";width:16px;height:16px;background:var(--mint-d);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.btn svg{width:20px;height:20px;flex:none}
+
+/* QR dialog */
+dialog.qr{border:0;padding:0;background:transparent;max-width:calc(100% - 32px)}
+dialog.qr::backdrop{background:#5a4a6a59;backdrop-filter:blur(4px)}
+dialog.qr[open]{animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+.qr-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 24px 22px;width:min(380px,calc(100vw - 32px));border-radius:var(--blob);background:radial-gradient(80% 60% at 0 0,#ffe3ee,transparent 70%),radial-gradient(80% 60% at 100% 100%,#e1f2fc,transparent 70%),var(--paper);box-shadow:0 30px 60px -20px #b48aa088;color:var(--ink);text-align:center}
+.qr-card .icon-btn{position:absolute;top:12px;right:12px;width:40px;height:40px}
+.qr-img{width:min(280px,70vw);aspect-ratio:1;padding:14px;border-radius:22px;background:#fff;box-shadow:var(--shadow)}
+.qr-img svg{display:block;width:100%;height:100%}
+.qr-card .code{font-size:40px;padding:0}
+.qr-card p{margin:0;color:var(--muted);font-size:15px;font-weight:700}
+
+/* Bigger host screen for a laptop or TV */
+@media(min-width:900px){
+  body.is-host main,body.is-host header{width:min(100% - 64px,900px)}
+  body.is-host h1{font-size:46px}
+  body.is-host .kicker{font-size:14px}
+  body.is-host .choice{font-size:21px;min-height:90px;padding:18px 22px}
+  body.is-host .choice .letter{width:44px;height:44px;font-size:18px}
+  body.is-host .lobby-code .code{font-size:110px}
+  body.is-host .player{font-size:18px;padding:14px 18px}
+  body.is-host .who span{font-size:17px}
+  body.is-host .btn.block{max-width:420px;align-self:center}
+}
+
 dialog.panel{margin:0 0 0 auto;height:100%;max-height:none;width:min(100%,400px);border:0;padding:0;color:var(--ink);background:radial-gradient(70% 40% at 100% 0,#ffe3ee,transparent 70%),radial-gradient(60% 40% at 0 100%,#e1f2fc,transparent 70%),var(--paper);box-shadow:-20px 0 60px #b48aa055}
 dialog.panel::backdrop{background:#5a4a6a40;backdrop-filter:blur(3px)}
 dialog.panel[open]{animation:slide .22s ease-out}
@@ -392,6 +434,7 @@ async function act(btn, fn){
 
 /* ---------- home ---------- */
 function home(){
+  document.body.classList.remove('is-host'); $('#qrDialog')?.close();
   lastViewKey = ''; prevPhase = ''; clearTimeout(drumTimer); drumTimer = null;
   room = null; role = ''; meId = null;
   if (channel) { sb.removeChannel(channel); channel = null; }
@@ -525,11 +568,14 @@ document.addEventListener('visibilitychange', () => {
 /* ---------- shared views ---------- */
 const sorted = () => [...players].sort((a, b) => (b.score || 0) - (a.score || 0));
 const placeOf = p => 1 + players.filter(x => (x.score || 0) > (p.score || 0)).length;
+const initial = p => (Array.from(String(p.nickname || '?').trim())[0] || '?').toUpperCase();
+const avatar = p => `<i class="avatar ${p.team}" title="${TEAM[p.team] || ''}">${esc(initial(p))}</i>`;
+const whoIsDone = list => `<div class="who">${players.map(p => `<span class="${list.some(x => x.player_id === p.id) ? 'ok' : ''}">${avatar(p)}${esc(p.nickname)}</span>`).join('')}</div>`;
 const playerList = (list = players, ranked = false) => list.length
   ? `<div class="players">${list.map(p => `
       <div class="player ${p.id === meId ? 'me' : ''}">
         ${ranked ? `<i class="rank r${placeOf(p)}">${placeOf(p)}</i>` : ''}
-        <i class="tdot ${p.team}" title="${TEAM[p.team] || ''}"></i>
+        ${avatar(p)}
         <span class="name">${esc(p.nickname)}</span>
         <span class="score">${p.score || 0}</span>
       </div>`).join('')}</div>`
@@ -549,17 +595,49 @@ const revealCards = pickedIndex => `<div class="choices">${state.cards.map((c, i
     <i class="letter">${LETTERS[i]}</i>
     <span class="txt">${esc(c.text)}<small>${c.kind === 'truth' ? 'Правда' : c.kind === 'host' ? 'Пастка ведучого' : esc(c.author)}</small></span>
   </div>`).join('')}</div>`;
+const fmtQ = q => esc(q).replace(/(\S*)\s*___(\S*)/, '<span class="nw">$1 <span class="blank" aria-label="пропуск"></span>$2</span>');
 const roundLabel = () => `Раунд ${state.round + 1} / ${QUESTIONS.length}`;
 const waiting = text => `<div class="waiting"><i></i>${text}</div>`;
+
+const ICON = {
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+  qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20v1M20 14v1" stroke-linecap="round"/></svg>'
+};
+const inviteLink = () => location.origin + location.pathname + '?room=' + room.code;
+function qrSvg(text){
+  const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+  const n = qr.getModuleCount(); let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR-код для входу в кімнату"><path d="${d}" fill="#3d3452"/></svg>`;
+}
+function showQR(){
+  if (!window.qrcode) throw new Error('Не вдалося створити QR-код. Скопіюй код кімнати.');
+  let dlg = $('#qrDialog');
+  if (!dlg){ dlg = document.createElement('dialog'); dlg.id = 'qrDialog'; dlg.className = 'qr'; document.body.appendChild(dlg);
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); }
+  dlg.innerHTML = `<div class="qr-card">
+      <button class="icon-btn" id="qrClose" aria-label="Закрити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="qr-img">${qrSvg(inviteLink())}</div>
+      <p>Скануй камерою телефона</p>
+      <div class="code">${room.code}</div>
+      <button class="btn ghost block" id="qrLink">${ICON.copy}Копіювати посилання</button>
+    </div>`;
+  $('#qrClose').onclick = () => dlg.close();
+  $('#qrLink').onclick = async () => { try { await navigator.clipboard.writeText(inviteLink()); toast('Посилання скопійовано', true); } catch { toast(inviteLink(), true); } };
+  dlg.showModal();
+}
 
 /* ---------- host ---------- */
 function hostView(){
   if (state.phase === 'lobby') return `
     <div class="screen">
-      <div class="card">
+      <div class="card lobby-code">
         <span class="kicker" style="text-align:center">Код кімнати</span>
         <div class="code">${room.code}</div>
-        <button class="btn ghost" id="copy">Копіювати</button>
+        <div class="row">
+          <button class="btn ghost" id="copy">${ICON.copy}Копіювати</button>
+          <button class="btn accent" id="qr">${ICON.qr}QR-код</button>
+        </div>
       </div>
       <div class="stack">
         <h2>Гравці · ${players.length}</h2>
@@ -570,11 +648,11 @@ function hostView(){
   if (state.phase === 'final') return finalView(true);
   const q = QUESTIONS[state.round];
   let body = '';
-  if (state.phase === 'collect') body = `${progress('Відповіді', roundAnswers().length, players.length)}<button class="btn accent block" id="show">Показати варіанти</button>`;
-  if (state.phase === 'vote') body = `${revealHidden()}${progress('Голоси', roundVotes().length, players.length)}<button class="btn accent block" id="reveal">Розкрити правду</button>`;
+  if (state.phase === 'collect') body = `${progress('Відповіді', roundAnswers().length, players.length)}${whoIsDone(roundAnswers())}<button class="btn accent block" id="show">Показати варіанти</button>`;
+  if (state.phase === 'vote') body = `${revealHidden()}${progress('Голоси', roundVotes().length, players.length)}${whoIsDone(roundVotes())}<button class="btn accent block" id="reveal">Розкрити правду</button>`;
   if (state.phase === 'reveal') body = `${revealCards(-1)}<div class="stack"><h2>Рахунок</h2>${playerList(sorted())}</div>
     <button class="btn primary block" id="next">${state.round >= QUESTIONS.length - 1 ? 'Завершити гру' : 'Наступне питання'}</button>`;
-  return `<div class="screen"><div class="head"><span class="kicker">${roundLabel()}</span><h1>${esc(q.q)}</h1></div>${body}</div>`;
+  return `<div class="screen"><div class="head"><span class="kicker">${roundLabel()}</span><h1>${fmtQ(q.q)}</h1></div>${body}</div>`;
 }
 const revealHidden = () => `<div class="choices">${state.cards.map((c, i) => `<div class="choice"><i class="letter">${LETTERS[i]}</i><span class="txt">${esc(c.text)}</span></div>`).join('')}</div>`;
 
@@ -672,6 +750,7 @@ function celebrate(){
 function bindHost(){
   const on = (id, fn) => { const b = $('#' + id); if (b) b.onclick = e => act(e.currentTarget, fn); };
   on('copy', async () => { await navigator.clipboard?.writeText(room.code); toast('Код скопійовано', true); });
+  on('qr', async () => showQR());
   on('start', () => beginRound(0));
   on('show', showCards);
   on('reveal', scoreRound);
@@ -733,7 +812,7 @@ async function restart(){
 /* ---------- player ---------- */
 function playerView(){
   const m = me();
-  const chip = `<div class="chip"><i class="tdot ${m.team}"></i>${esc(m.nickname)} <b>${m.score || 0}</b></div>`;
+  const chip = `<div class="chip">${avatar(m)}${esc(m.nickname)} <b>${m.score || 0}</b></div>`;
   if (state.phase === 'lobby') return `
     <div class="screen">
       ${chip}
@@ -763,7 +842,7 @@ function playerView(){
     body = `<div class="delta ${d > 0 ? 'plus' : d < 0 ? 'minus' : 'zero'}">${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '0'}</div>
       ${revealCards(vote ? vote.card_index : -1)}${waiting('Наступне питання скоро')}`;
   }
-  return `<div class="screen">${chip}<div class="head"><span class="kicker">${state.phase === 'vote' ? 'Де правда?' : roundLabel()}</span><h1>${esc(q.q)}</h1></div>${body}</div>`;
+  return `<div class="screen">${chip}<div class="head"><span class="kicker">${state.phase === 'vote' ? 'Де правда?' : roundLabel()}</span><h1>${fmtQ(q.q)}</h1></div>${body}</div>`;
 }
 
 function bindPlayer(){
@@ -804,6 +883,7 @@ function render(){
   if (drumTimer) return;
   // Keep an unsent answer typed by the player when other people's updates re-render the screen.
   const draft = $('#answer')?.value, hadFocus = document.activeElement?.id === 'answer';
+  document.body.classList.toggle('is-host', role === 'host');
   if (role === 'host') { app.innerHTML = hostView(); bindHost(); }
   else {
     if (!me()) return;
@@ -826,6 +906,12 @@ function init(){
   if (!window.supabase){ setStatus('Офлайн', false); app.innerHTML = `<div class="screen"><h1>Не вдалося завантажити гру</h1><button class="btn primary" onclick="location.reload()">Оновити</button></div>`; return; }
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   home();
+  // Opened from the QR code: go straight to the name screen for that room.
+  const linkCode = new URLSearchParams(location.search).get('room');
+  if (linkCode){
+    history.replaceState(null, '', location.pathname);
+    if (/^\d{6}$/.test(linkCode)) act(null, () => joinRoom(linkCode));
+  }
 }
 init();
 </script>
