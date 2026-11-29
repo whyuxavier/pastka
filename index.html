@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23fffaf2'/%3E%3Cellipse cx='24' cy='24' rx='14' ry='16' fill='%23f7a6c4'/%3E%3Cpath d='M24 40l-3 4h6z' fill='%23f7a6c4'/%3E%3Cellipse cx='42' cy='30' rx='13' ry='15' fill='%23a3d6f3'/%3E%3Cpath d='M42 45l-3 4h6z' fill='%23a3d6f3'/%3E%3Cpath d='M24 44q-3 8 2 16M42 49q3 6-1 11' stroke='%23857a99' stroke-width='1.6' fill='none'/%3E%3Ccircle cx='12' cy='50' r='3' fill='%23ffd977'/%3E%3Crect x='50' y='8' width='6' height='6' rx='1' fill='%23ffb47e' transform='rotate(20 53 11)'/%3E%3Ccircle cx='19' cy='18' r='3' fill='%23fff' opacity='.7'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{
@@ -30,11 +30,11 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opa
 button,input{font:inherit;color:inherit}
 button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--pink-d);outline-offset:3px}
-h1,h2,.logo,.code,.code-input,.delta,.score,.letter,.chip b,.team-total b,.scoring b,.podium-score{font-family:Comfortaa,Nunito,sans-serif}
+h1,h2,.logo,.code,.code-input,.delta,.score,.letter,.chip b,.team-total b,.scoring b,.podium-score{font-family:Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 
 /* Header */
 header{width:min(100% - 32px,640px);margin:0 auto;padding:16px 0 8px;display:flex;align-items:center;gap:12px}
-.logo{font-weight:700;font-size:16px;line-height:1;margin-right:auto}
+.logo{font-weight:900;font-size:16px;line-height:1;margin-right:auto}
 .logo span{color:var(--pink-d)}
 .status{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--muted)}
 .status i{width:9px;height:9px;border-radius:50%;background:#cfc6d8}
@@ -49,8 +49,8 @@ main{flex:1;width:min(100% - 32px,640px);margin:8px auto calc(24px + var(--safe-
 .screen.enter{animation:in .3s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 .kicker{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--orange-d)}
-h1,h2{margin:0;line-height:1.25}
-h1{font-size:clamp(24px,6.4vw,34px);font-weight:700}
+h1,h2{margin:0;line-height:1.25;font-weight:800}
+h1{font-size:clamp(25px,6.6vw,35px);font-weight:900;letter-spacing:-.01em}
 h2{font-size:15px;font-weight:700;color:var(--muted)}
 .head{display:flex;flex-direction:column;gap:10px}
 .card{background:var(--surface);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:var(--blob);padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
@@ -68,7 +68,7 @@ h2{font-size:15px;font-weight:700;color:var(--muted)}
 input[type=text],input:not([type]){width:100%;min-height:58px;padding:14px 16px;border:1.5px solid var(--line);border-radius:18px 22px 17px 21px;background:var(--surface-solid);font-size:17px;font-weight:700;transition:border-color .15s,box-shadow .15s}
 input::placeholder{color:#bcb2c8}
 input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 4px #f7a6c440}
-.code-input{text-align:center;font-weight:700!important;font-size:26px!important;letter-spacing:.3em}
+.code-input{text-align:center;font-weight:900!important;font-size:26px!important;letter-spacing:.3em}
 .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;font-weight:700}
 .divider::before,.divider::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
 
@@ -80,7 +80,7 @@ input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 4px #f7a6c440
 .tdot.A{background:var(--pink)}.tdot.B{background:var(--blue)}
 
 /* Room code */
-.code{font-weight:700;font-size:clamp(42px,13vw,66px);line-height:1;letter-spacing:.14em;text-align:center;padding:8px 0 4px;margin-right:-.14em;background:linear-gradient(100deg,var(--pink-d),var(--orange-d) 55%,var(--blue-d));-webkit-background-clip:text;background-clip:text;color:transparent}
+.code{font-weight:900;font-size:clamp(42px,13vw,66px);line-height:1;letter-spacing:.14em;text-align:center;padding:8px 0 4px;margin-right:-.14em;background:linear-gradient(100deg,var(--pink-d),var(--orange-d) 55%,var(--blue-d));-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* Players */
 .players{display:flex;flex-direction:column;gap:8px}
@@ -126,7 +126,7 @@ button.choice:hover:not(:disabled){background:#fff;transform:translateY(-1px)}
 .chip b{color:var(--pink-d);font-size:14px}
 .done{display:flex;align-items:center;gap:12px;padding:16px;border-radius:var(--blob);background:radial-gradient(120% 140% at 10% 0,#fff,#d6f4e5);color:#2a6b4f;font-weight:800;box-shadow:var(--shadow)}
 .done svg{width:24px;height:24px;flex:none}
-.delta{font-weight:700;font-size:clamp(48px,15vw,76px);line-height:1;text-align:center;padding:8px 0}
+.delta{font-weight:900;font-size:clamp(48px,15vw,76px);line-height:1;text-align:center;padding:8px 0}
 .delta.plus{color:var(--mint-d)}.delta.minus{color:var(--red)}.delta.zero{color:var(--muted)}
 .waiting{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-weight:700;font-size:14px;padding:6px}
 .waiting i{width:9px;height:9px;border-radius:50%;background:var(--pink);animation:pulse 1.4s infinite}
@@ -151,7 +151,7 @@ button.choice:hover:not(:disabled){background:#fff;transform:translateY(-1px)}
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
 .winner .crown{width:64px;height:auto;margin-bottom:2px}
 .winner .place{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--orange-d)}
-.winner .wname{font-family:Comfortaa,Nunito,sans-serif;font-weight:700;font-size:clamp(26px,8vw,40px);line-height:1.15;word-break:break-word}
+.winner .wname{font-weight:900;font-size:clamp(26px,8vw,40px);line-height:1.15;word-break:break-word}
 .podium-score{font-size:18px;font-weight:700;color:var(--pink-d)}
 .rank.r1{background:var(--yellow)}.rank.r2{background:#e4e0ee}.rank.r3{background:var(--orange)}
 .rank{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--field)}
