@@ -288,6 +288,28 @@ select{font:inherit;color:var(--ink);width:100%;min-height:52px;padding:12px 14p
 .howto p{margin:8px 0 0}
 .schema{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-weight:600}
 .schema b{color:var(--pink-d)}
+
+/* No white glare behind content: solid dark surfaces, tints for answer states */
+.btn,.choice,.choice.selected,.choice.truth,.choice.host,.done,.who span.ok,.winner,.qr-card,dialog.panel,.card{background-image:none !important}
+.btn{background-color:#1c211d}
+.btn.primary{background-color:#78e838}
+.btn.accent{background-color:#f0489a}
+.btn.ghost{background-color:#1c211dcc}
+.choice{background-color:#1c211d}
+button.choice:hover:not(:disabled){background-color:#262d27}
+.choice.selected{background-color:#2a3320}
+.choice.truth{background-color:#1d3320}
+.choice.host{background-color:#3a1d2a}
+.done{background-color:#1f2d19;color:#78e838}
+.who span.ok{background-color:#1f2d19}
+.winner{background-color:#1c211d}
+.qr-card{background-color:#171b18}
+dialog.panel{background-color:#111412}
+.qr-img{background:#fff}
+.choice .letter,.choices .choice:nth-child(4n+2) .letter,.choices .choice:nth-child(4n+3) .letter,.choices .choice:nth-child(4n+4) .letter{background-image:none !important;background-color:#26302a;color:#eef3ea}
+.choices .choice:nth-child(4n+2) .letter{background-color:#5fd3c4;color:#0e120d}
+.choices .choice:nth-child(4n+3) .letter{background-color:#b8f838;color:#0e120d}
+.choices .choice:nth-child(4n+4) .letter{background-color:#f0489a;color:#0e120d}
 </style>
 </head>
 <body>
