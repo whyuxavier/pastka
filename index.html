@@ -286,6 +286,8 @@ select{font:inherit;color:var(--ink);width:100%;min-height:52px;padding:12px 14p
 .howto{font-size:14px;color:var(--muted)}
 .howto summary{cursor:pointer;color:var(--ink);font-weight:800}
 .howto p{margin:8px 0 0}
+.schema{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-weight:600}
+.schema b{color:var(--pink-d)}
 </style>
 </head>
 <body>
@@ -552,17 +554,16 @@ const safeName = s => (s.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'quiz');
 
 let ed = null; // draft being edited: { id, name, questions }
 
-const promptFor = theme => `Склади 10 питань для вікторини «Варіанти» на тему: ${theme}.
-Поверни відповідь тільки у такому форматі, без коментарів і нумерації:
+const promptFor = theme => `Склади 10 питань для вікторини-гри.
+Тема: ${theme}
 
-Питання: речення з одним пропуском ___
-Правда: правильна відповідь, коротко
-Пастка: правдоподібна, але неправильна відповідь
-Джерело: назва або посилання, де можна перевірити
+Формат кожного питання (без нумерації й коментарів):
+Питання: речення, де відповідь замінено трьома підкресленнями ___
+Правда: правильна відповідь, 1–5 слів
+Пастка: правдоподібна, але неправильна відповідь схожого типу й довжини
+Джерело: назва або посилання, де перевірити факт
 
-Між питаннями залишай порожній рядок.
-Правда і пастка мають бути одного типу й приблизно однакової довжини.
-Факти мають бути перевірними.`;
+Питання відокремлюй порожнім рядком. Факти мають бути перевірними.`;
 const AI_KEY = 'vr-ai';
 const AI_DEFAULT_MODEL = { gemini: 'gemini-flash-latest', groq: 'llama-3.3-70b-versatile' };
 const aiSettings = () => { try { return { provider: 'gemini', model: '', key: '', ...JSON.parse(store.get(AI_KEY) || '{}') }; } catch { return { provider: 'gemini', model: '', key: '' }; } };
@@ -592,8 +593,8 @@ async function callAi(prompt){
 }
 
 async function generateWithAi(){
-  const theme = $('#promptTheme').value.trim();
-  if (!theme) { $('#promptTheme').focus(); toast('Введіть тему'); return; }
+  const theme = $('#aiTheme').value.trim();
+  if (!theme) { $('#aiTheme').focus(); toast('Введіть тему'); return; }
   const btn = $('#genAi'); btn.disabled = true; btn.textContent = 'Генерую…';
   try {
     const { items } = parseAny(await callAi(promptFor(theme)));
@@ -607,7 +608,7 @@ async function generateWithAi(){
 
 function editorList(){
   ed = null;
-  const quizzes = getQuizzes(), active = activeId();
+  const quizzes = getQuizzes(), active = activeId(), ai = aiSettings();
   const card = (id, name, count, editable) => `
     <div class="qcard ${active === id ? 'on' : ''}">
       <div class="qinfo"><b>${esc(name)}</b><small>${count} питань${active === id ? ' · активна для нових кімнат' : ''}</small></div>
@@ -627,49 +628,49 @@ function editorList(){
       ${card('template', 'Пробний шаблон', TEMPLATE_QUESTIONS.length, false)}
       ${quizzes.map(z => card(z.id, z.name, z.questions.length, true)).join('')}
     </div>
+
     <div class="card">
-      <h2>Створити питання через ШІ</h2>
-      <p class="lead">Скопіюйте промпт, вставте в будь-який ШІ-чат (ChatGPT, Gemini, Claude тощо), а отриманий текст вставте в поле «Нова вікторина» нижче.</p>
-      <input id="promptTheme" maxlength="120" placeholder="Тема, наприклад «цифрова безпека, 5 клас»">
-      <textarea id="promptText" readonly></textarea>
-      <button class="btn accent block" id="copyPrompt">Скопіювати промпт</button>
+      <h2>Генерація через ШІ</h2>
+      <p class="lead">Потрібен ключ власного сервісу. ${ai.key ? 'Ключ збережено на цьому пристрої (…' + esc(ai.key.slice(-4)) + ').' : 'Ключ ще не збережено.'}</p>
+      <input id="aiTheme" maxlength="120" placeholder="Тема, наприклад «цифрова безпека, 5 клас»">
       <button class="btn primary block" id="genAi">Згенерувати</button>
-    </div>
-    <div class="card">
-      <h2>Генерація через ШІ (необов'язково)</h2>
-      <p class="lead" id="aiStatus"></p>
-      <label class="lbl" for="aiProvider">Сервіс</label>
-      <select id="aiProvider"><option value="gemini">Google Gemini</option><option value="groq">Groq</option></select>
-      <label class="lbl" for="aiKey">Ключ API</label>
-      <input type="password" id="aiKey" autocomplete="off" placeholder="Вставте ключ">
-      <label class="lbl" for="aiModel">Модель (необов'язково, порожнє значення — стандартна)</label>
-      <input type="text" id="aiModel" autocomplete="off" placeholder="наприклад gemini-flash-latest">
-      <button class="btn primary block" id="saveAi">Зберегти ключ</button>
-      <button class="btn ghost block" id="clearAi">Видалити ключ з цього пристрою</button>
       <details class="howto">
-        <summary>Як отримати ключ і куди його вставити</summary>
-        <p><b>Gemini:</b> відкрийте aistudio.google.com, увійдіть зі свого Google-акаунта, натисніть Create API key і скопіюйте ключ.</p>
+        <summary>Налаштування ключа</summary>
+        <label class="lbl" for="aiProvider">Сервіс</label>
+        <select id="aiProvider"><option value="gemini">Google Gemini</option><option value="groq">Groq</option></select>
+        <label class="lbl" for="aiKey">Ключ API</label>
+        <input type="password" id="aiKey" autocomplete="off" placeholder="Вставте ключ">
+        <label class="lbl" for="aiModel">Модель (необов'язково, порожнє — стандартна)</label>
+        <input type="text" id="aiModel" autocomplete="off" placeholder="наприклад gemini-flash-latest">
+        <button class="btn primary block" id="saveAi">Зберегти ключ</button>
+        <button class="btn ghost block" id="clearAi">Видалити ключ з цього пристрою</button>
+        <p><b>Gemini:</b> відкрийте aistudio.google.com, увійдіть через Google, натисніть Create API key і скопіюйте ключ.</p>
         <p><b>Groq:</b> відкрийте console.groq.com, зареєструйтеся, у розділі API Keys натисніть Create API Key і скопіюйте ключ.</p>
-        <p>Вставте ключ у поле «Ключ API», виберіть сервіс і натисніть «Зберегти ключ». Ключ зберігається лише в цьому браузері, на кожному пристрої його треба вставити окремо.</p>
-        <p>Не публікуйте ключ і не надсилайте його в чатах. Якщо він потрапив стороннім, відкличте його в консолі сервісу і створіть новий.</p>
-        <p>Без ключа теж можна: скопіюйте промпт вище, вставте в будь-який ШІ-чат і відповідь вставте в поле «Нова вікторина» нижче.</p>
+        <p>Ключ зберігається лише в цьому браузері, на кожному пристрої його треба вставити окремо. Не надсилайте його в чатах і не публікуйте. Якщо він потрапив стороннім, відкличте його в консолі сервісу.</p>
       </details>
     </div>
+
     <div class="card">
-      <h2>Нова вікторина</h2>
-      <input id="newName" maxlength="60" placeholder="Назва, наприклад «Цифрова безпека, 5 клас»">
-      <button class="btn primary block" data-act="new">Нова вручну</button>
-      <textarea id="pasteText" placeholder="Вставте питання у форматі:&#10;Питання: ... ___ ...&#10;Правда: ...&#10;Пастка: ..."></textarea>
+      <h2>Вручну</h2>
+      <p class="lead">Кожне питання складається з чотирьох частин:</p>
+      <ul class="schema">
+        <li><b>Питання</b> — речення, де відповідь замінена на ___</li>
+        <li><b>Правда</b> — правильна відповідь: кожен, хто її обрав, отримує +2</li>
+        <li><b>Пастка</b> — правдоподібна неправильна відповідь: кожен, хто її обрав, отримує −1 (необов'язково)</li>
+        <li><b>Джерело</b> — де перевірити факт (необов'язково)</li>
+      </ul>
+      <input id="newName" maxlength="60" placeholder="Назва вікторини, наприклад «Цифрова безпека, 5 клас»">
+      <button class="btn primary block" data-act="new">Створити вручну</button>
+      <textarea id="pasteText" placeholder="Або вставте питання у форматі:&#10;Питання: ... ___ ...&#10;Правда: ...&#10;Пастка: ..."></textarea>
       <button class="btn accent block" data-act="parse">Розібрати текст</button>
       <label class="btn ghost block file-btn">Імпорт з файлу (.txt або .json)<input type="file" id="fileIn" class="vh" accept=".txt,.json,text/plain,application/json"></label>
+      <button class="btn ghost block" id="openGuide">Створити у своєму ШІ-чаті без ключа →</button>
     </div>
     <button class="btn ghost block" id="backHome">← На головну</button>
   </div>`;
-  const refreshPrompt = () => { $('#promptText').value = promptFor($('#promptTheme').value.trim() || '___тема___'); };
-  $('#promptTheme').oninput = refreshPrompt; refreshPrompt();
-  const ai = aiSettings();
-  $('#aiProvider').value = ai.provider; $('#aiModel').value = ai.model || '';
-  $('#aiStatus').textContent = ai.key ? 'Ключ збережено на цьому пристрої (…' + ai.key.slice(-4) + ').' : 'Ключ ще не збережено.';
+
+  const ai2 = aiSettings();
+  $('#aiProvider').value = ai2.provider; $('#aiModel').value = ai2.model || '';
   $('#saveAi').onclick = () => {
     const prev = aiSettings(), key = $('#aiKey').value.trim() || prev.key;
     if (!key) { $('#aiKey').focus(); toast('Вставте ключ'); return; }
@@ -678,14 +679,54 @@ function editorList(){
   };
   $('#clearAi').onclick = () => { store.del(AI_KEY); toast('Ключ видалено з цього пристрою', true); editorList(); };
   $('#genAi').onclick = generateWithAi;
-  $('#copyPrompt').onclick = async () => {
-    const box = $('#promptText');
-    try { await navigator.clipboard.writeText(box.value); toast('Промпт скопійовано', true); }
-    catch { box.removeAttribute('readonly'); box.select(); box.setAttribute('readonly', ''); toast('Виділіть текст і скопіюйте вручну'); }
-  };
+  $('#openGuide').onclick = aiGuide;
   $('#backHome').onclick = home;
   $('#fileIn').onchange = e => importFile(e.target.files[0]).finally(() => { e.target.value = ''; });
   app.querySelectorAll('[data-act]').forEach(b => b.onclick = () => editorAction(b.dataset.act, b.dataset.id));
+}
+
+// Full-screen guide: create questions in the user's own AI chat, no key needed.
+function aiGuide(){
+  app.innerHTML = `<div class="screen enter">
+    <div class="head"><span class="kicker">Без ключа</span><h1>Створити у своєму ШІ-чаті</h1></div>
+    <div class="card">
+      <h2>Крок 1. Введіть тему</h2>
+      <input id="gTheme" maxlength="120" placeholder="Тема, наприклад «цифрова безпека, 5 клас»">
+      <h2>Крок 2. Скопіюйте промпт</h2>
+      <textarea id="gPrompt" readonly placeholder="Промпт з'явиться після введення теми"></textarea>
+      <button class="btn accent block" id="gCopy" disabled>Скопіювати промпт</button>
+    </div>
+    <div class="card">
+      <h2>Крок 3. Відкрийте свій ШІ-чат</h2>
+      <p class="lead">Підійде будь-який: ChatGPT, Gemini, Claude тощо. Вставте промпт, надішліть і скопіюйте відповідь ШІ.</p>
+    </div>
+    <div class="card">
+      <h2>Крок 4. Вставте відповідь сюди</h2>
+      <textarea id="gAnswer" placeholder="Відповідь ШІ"></textarea>
+      <input id="gName" maxlength="60" placeholder="Назва вікторини (необов'язково)">
+      <button class="btn primary block" id="gParse">Створити питання</button>
+    </div>
+    <button class="btn ghost block" id="gBack">← Назад</button>
+  </div>`;
+  const refresh = () => {
+    const theme = $('#gTheme').value.trim();
+    $('#gPrompt').value = theme ? promptFor(theme) : '';
+    $('#gCopy').disabled = !theme;
+  };
+  $('#gTheme').oninput = refresh;
+  $('#gCopy').onclick = async () => {
+    const box = $('#gPrompt');
+    try { await navigator.clipboard.writeText(box.value); toast('Промпт скопійовано', true); }
+    catch { box.select(); toast('Виділіть текст і скопіюйте вручну'); }
+  };
+  $('#gParse').onclick = () => {
+    try {
+      const { items, name } = parseAny($('#gAnswer').value);
+      if (!items.length) { toast('Не знайшов питань. Перевірте відповідь ШІ.'); return; }
+      openDraft(null, $('#gName').value.trim() || name || $('#gTheme').value.trim() || 'Нова вікторина', items);
+    } catch (e) { toast('Не вдалося розібрати відповідь: ' + e.message); }
+  };
+  $('#gBack').onclick = editorList;
 }
 
 function editorAction(act, id){
