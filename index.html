@@ -376,7 +376,11 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const norm = s => String(s || '').trim().toLowerCase().replace(/[.!?,;:«»"'’]/g, '').replace(/\s+/g, ' ');
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const LETTERS = 'АБВГДЕЄЖЗИІКЛМНОП';
-const curQuiz = () => (state && Array.isArray(state.quiz) && state.quiz.length) ? state.quiz : TEMPLATE_QUESTIONS;
+// Host-only data: full quiz (answers, traps) and the secret cards of the current round. Never sent to players.
+const hostQuiz = () => { try { return JSON.parse(store.get('ts-quiz-' + room?.code) || 'null') || TEMPLATE_QUESTIONS; } catch { return TEMPLATE_QUESTIONS; } };
+const getSecret = () => { try { return JSON.parse(store.get('ts-secret-' + room?.code) || 'null'); } catch { return null; } };
+const saveSecret = v => store.set('ts-secret-' + room?.code, JSON.stringify(v));
+const totalRounds = () => state?.total || TEMPLATE_QUESTIONS.length;
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v){ try { localStorage.setItem(k, v); } catch {} },
@@ -724,8 +728,10 @@ async function findRoom(code){
 
 async function createRoom(){
   const code = String(Math.floor(100000 + Math.random() * 900000)), key = uuid();
+  const quiz = activeQuiz() || TEMPLATE_QUESTIONS;
+  store.set('ts-quiz-' + code, JSON.stringify(quiz));
   const { data, error } = await sb.from('ts_rooms')
-    .insert({ code, host_key_hash: await sha256(key), game_state: { phase: 'lobby', round: 0, round_key: '', cards: [], last_delta: {}, quiz: activeQuiz() || undefined } })
+    .insert({ code, host_key_hash: await sha256(key), game_state: { phase: 'lobby', round: 0, round_key: '', cards: [], last_delta: {}, total: quiz.length } })
     .select('id,code,game_state').single();
   if (error) throw error;
   store.set('ts-host-' + code, key);
@@ -877,7 +883,7 @@ function myReasons(){
   return `<div class="reasons">${rows.map(([t, n]) => `<div class="reason"><span>${t}</span><span class="pts ${tone(n)}">${signed(n)}</span></div>`).join('')}</div>`;
 }
 const fmtQ = q => esc(q).replace(/(\S*)\s*___(\S*)/, '<span class="nw">$1 <span class="blank" aria-label="пропуск"></span>$2</span>');
-const roundLabel = () => `Раунд ${state.round + 1} / ${curQuiz().length}`;
+const roundLabel = () => `Раунд ${state.round + 1} / ${totalRounds()}`;
 const waiting = text => `<div class="waiting"><i></i>${text}</div>`;
 
 const ICON = {
@@ -927,12 +933,12 @@ function hostView(){
       <button class="btn primary block" id="start" ${players.length < 1 ? 'disabled' : ''}>Почати гру</button>
     </div>`;
   if (state.phase === 'final') return finalView(true);
-  const q = curQuiz()[state.round];
+  const q = state.question || { q: '' };
   let body = '';
   if (state.phase === 'collect') body = `${progress('Відповіді', roundAnswers().length, players.length)}${whoIsDone(roundAnswers())}<button class="btn accent block" id="show">Показати варіанти</button>`;
   if (state.phase === 'vote') body = `${revealHidden()}${progress('Голоси', roundVotes().length, players.length)}${whoIsDone(roundVotes())}<button class="btn accent block" id="reveal">Розкрити правду</button>`;
   if (state.phase === 'reveal') body = `${revealCards()}<div class="stack"><h2>Рахунок</h2>${playerList(sorted(), false, state.last_delta || {})}</div>
-    <button class="btn primary block" id="next">${state.round >= curQuiz().length - 1 ? 'Завершити гру' : 'Наступне питання'}</button>`;
+    <button class="btn primary block" id="next">${state.round >= totalRounds() - 1 ? 'Завершити гру' : 'Наступне питання'}</button>`;
   return `<div class="screen"><div class="head"><span class="kicker">${roundLabel()}</span><h1>${fmtQ(q.q)}</h1></div>${body}</div>`;
 }
 const revealHidden = () => `<div class="choices">${state.cards.map((c, i) => `<div class="choice"><i class="letter">${LETTERS[i]}</i><span class="txt">${esc(c.text)}</span></div>`).join('')}</div>`;
@@ -1034,7 +1040,7 @@ function bindHost(){
   on('start', () => beginRound(0));
   on('show', showCards);
   on('reveal', scoreRound);
-  on('next', () => state.round >= curQuiz().length - 1 ? updateState({ ...state, phase: 'final' }) : beginRound(state.round + 1));
+  on('next', () => state.round >= totalRounds() - 1 ? updateState({ ...state, phase: 'final' }) : beginRound(state.round + 1));
   on('again', restart);
   on('leave', async () => { store.del('ts-session'); home(); });
 }
@@ -1045,11 +1051,15 @@ async function updateState(next){
   state = next; room.game_state = next; if (next.phase !== 'final') sfx.phase(); render();
 }
 
-const beginRound = i => updateState({ ...state, phase: 'collect', round: i, round_key: uuid(), cards: [], last_delta: {} });
+const beginRound = async i => {
+  const qq = hostQuiz()[i];
+  await updateState({ ...state, phase: 'collect', round: i, round_key: uuid(), cards: [], last_delta: {},
+    question: { q: qq.q, same: !!qq.same, ah: await sha256(norm(qq.a)) } });
+};
 
 async function showCards(){
   await loadAnswers();
-  const q = curQuiz()[state.round];
+  const q = hostQuiz()[state.round];
   const list = [{ text: q.a, kind: 'truth', authors: [] }];
   for (const a of roundAnswers()){
     const text = a.answer.trim(); if (!text) continue;
@@ -1059,14 +1069,19 @@ async function showCards(){
     else if (!same) list.push({ text, kind: 'fake', authors: [{ id: a.player_id, name: nameOf(a.player_id) }] });
   }
   if (q.d && (q.same || !list.some(x => norm(x.text) === norm(q.d)))) list.push({ text: q.d, kind: 'host', authors: [] });
-  await updateState({ ...state, phase: 'vote', cards: shuffle(list) });
+  const cards = shuffle(list);
+  saveSecret({ round_key: state.round_key, cards });
+  await updateState({ ...state, phase: 'vote', cards: cards.map(c => ({ text: c.text })) });
 }
 
 async function scoreRound(){
   await Promise.all([loadVotes(), loadPlayers()]);
+  const sec = getSecret();
+  if (!sec || sec.round_key !== state.round_key) throw new Error('Картки раунду не знайдено на цьому пристрої.');
+  const cards = sec.cards;
   const delta = {};
   for (const v of roundVotes()){
-    const c = state.cards[v.card_index]; if (!c) continue;
+    const c = cards[v.card_index]; if (!c) continue;
     delta[v.player_id] = (delta[v.player_id] || 0) + (c.kind === 'truth' ? 2 : c.kind === 'host' ? -1 : 0);
     if (c.kind === 'fake') for (const a of authorsOf(c)) if (a.id !== v.player_id) delta[a.id] = (delta[a.id] || 0) + 1;
   }
@@ -1076,7 +1091,7 @@ async function scoreRound(){
     if (error) throw error;
   }
   await loadPlayers();
-  await updateState({ ...state, phase: 'reveal', last_delta: delta });
+  await updateState({ ...state, phase: 'reveal', cards, last_delta: delta });
 }
 
 async function restart(){
@@ -1103,7 +1118,7 @@ function playerView(){
       <div class="stack"><h2>Гравці · ${players.length}</h2>${playerList()}</div>
     </div>`;
   if (state.phase === 'final') return finalView(false);
-  const q = curQuiz()[state.round];
+  const q = state.question || { q: '' };
   const mine = roundAnswers().find(a => a.player_id === meId);
   const vote = roundVotes().find(v => v.player_id === meId);
   let body = '';
@@ -1114,7 +1129,7 @@ function playerView(){
        <button class="btn primary block" id="send">Надіслати</button>`;
   if (state.phase === 'vote') body = `
     <div class="choices">${state.cards.map((c, i) => {
-      const own = authorsOf(c).some(a => a.id === meId);
+      const myText = norm(mine?.answer || ''), own = !!myText && norm(c.text) === myText;
       return `<button class="choice ${vote?.card_index === i ? 'selected' : ''}" data-vote="${i}" ${own ? 'disabled' : ''}>
         <i class="letter">${LETTERS[i]}</i><span class="txt">${esc(c.text)}${own ? '<small>Твоя вигадка</small>' : ''}</span></button>`;
     }).join('')}</div>
@@ -1134,7 +1149,7 @@ function bindPlayer(){
     send.onclick = () => act(send, async () => {
       const text = input.value.trim();
       if (!text) { input.focus(); return; }
-      if (!curQuiz()[state.round].same && norm(text) === norm(curQuiz()[state.round].a)) throw new Error('Це і є правда! Вигадай щось інше 😉');
+      if (!state.question?.same && (await sha256(norm(text))) === state.question?.ah) throw new Error('Це і є правда! Вигадай щось інше 😉');
       const { error } = await sb.from('ts_answers').upsert({ room_id: room.id, player_id: meId, round_key: state.round_key, answer: text }, { onConflict: 'room_id,round_key,player_id' });
       if (error) throw error;
       sfx.tap(); await loadAnswers(); render();
