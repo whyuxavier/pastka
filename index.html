@@ -610,26 +610,9 @@ async function generateWithAi(){
 
 function editorList(){
   ed = null;
-  const quizzes = getQuizzes(), active = activeId(), ai = aiSettings();
-  const card = (id, name, count, editable) => `
-    <div class="qcard ${active === id ? 'on' : ''}">
-      <div class="qinfo"><b>${esc(name)}</b><small>${count} питань${active === id ? ' · активна для нових кімнат' : ''}</small></div>
-      <div class="row">
-        ${active === id ? '' : `<button class="btn sm ghost" data-act="activate" data-id="${id}">Зробити активною</button>`}
-        ${editable
-          ? `<button class="btn sm ghost" data-act="edit" data-id="${id}">Редагувати</button>
-             <button class="btn sm ghost" data-act="del" data-id="${id}">Видалити</button>`
-          : `<button class="btn sm ghost" data-act="copy" data-id="template">Зробити копію</button>`}
-        <button class="btn sm ghost" data-act="export" data-id="${id}">Експорт .txt</button>
-      </div>
-    </div>`;
+  const ai = aiSettings();
   app.innerHTML = `<div class="screen enter">
-    <div class="head"><span class="kicker">Конструктор</span><h1>Мої вікторини</h1>
-      <p class="lead">Зберігаються в цьому браузері. Їх можна експортувати у файл і імпортувати назад.</p></div>
-    <div class="stack">
-      ${card('template', 'Пробний шаблон', TEMPLATE_QUESTIONS.length, false)}
-      ${quizzes.map(z => card(z.id, z.name, z.questions.length, true)).join('')}
-    </div>
+    <div class="head"><span class="kicker">Конструктор</span><h1>Створити вікторину</h1></div>
 
     <div class="card">
       <h2>Генерація через ШІ</h2>
@@ -648,31 +631,20 @@ function editorList(){
         <button class="btn ghost block" id="clearAi">Видалити ключ з цього пристрою</button>
         <p><b>Gemini:</b> відкрийте aistudio.google.com, увійдіть через Google, натисніть Create API key і скопіюйте ключ.</p>
         <p><b>Groq:</b> відкрийте console.groq.com, зареєструйтеся, у розділі API Keys натисніть Create API Key і скопіюйте ключ.</p>
-        <p>Ключ зберігається лише в цьому браузері, на кожному пристрої його треба вставити окремо. Не надсилайте його в чатах і не публікуйте. Якщо він потрапив стороннім, відкличте його в консолі сервісу.</p>
+        <p>Ключ зберігається лише в цьому браузері, на кожному пристрої його треба вставити окремо. Не надсилайте його в чатах і не публікуйте.</p>
       </details>
     </div>
 
     <div class="card">
       <h2>Вручну</h2>
-      <p class="lead">Кожне питання складається з чотирьох частин:</p>
-      <ul class="schema">
-        <li><b>Питання</b> — речення, де відповідь замінена на ___</li>
-        <li><b>Правда</b> — правильна відповідь: кожен, хто її обрав, отримує +2</li>
-        <li><b>Пастка</b> — правдоподібна неправильна відповідь: кожен, хто її обрав, отримує −1 (обов'язково)</li>
-        <li><b>Джерело</b> — де перевірити факт (необов'язково)</li>
-      </ul>
       <input id="newName" maxlength="60" placeholder="Назва вікторини, наприклад «Цифрова безпека, 5 клас»">
       <button class="btn primary block" data-act="new">Створити вручну</button>
-      <textarea id="pasteText" placeholder="Або вставте питання у форматі:&#10;Питання: ... ___ ...&#10;Правда: ...&#10;Пастка: ..."></textarea>
-      <button class="btn accent block" data-act="parse">Розібрати текст</button>
-      <label class="btn ghost block file-btn">Імпорт з файлу (.txt або .json)<input type="file" id="fileIn" class="vh" accept=".txt,.json,text/plain,application/json"></label>
       <button class="btn ghost block" id="openGuide">Створити у своєму ШІ-чаті без ключа →</button>
     </div>
     <button class="btn ghost block" id="backHome">← На головну</button>
   </div>`;
 
-  const ai2 = aiSettings();
-  $('#aiProvider').value = ai2.provider; $('#aiModel').value = ai2.model || '';
+  $('#aiProvider').value = ai.provider; $('#aiModel').value = ai.model || '';
   $('#saveAi').onclick = () => {
     const prev = aiSettings(), key = $('#aiKey').value.trim() || prev.key;
     if (!key) { $('#aiKey').focus(); toast('Вставте ключ'); return; }
@@ -683,7 +655,6 @@ function editorList(){
   $('#genAi').onclick = generateWithAi;
   $('#openGuide').onclick = aiGuide;
   $('#backHome').onclick = home;
-  $('#fileIn').onchange = e => importFile(e.target.files[0]).finally(() => { e.target.value = ''; });
   app.querySelectorAll('[data-act]').forEach(b => b.onclick = () => editorAction(b.dataset.act, b.dataset.id));
 }
 
@@ -872,12 +843,29 @@ async function findRoom(code){
   return Array.isArray(data) ? data[0] : data;
 }
 
+// Quiz choice for the room lobby.
+const quizOptions = () => {
+  const pick = store.get('ts-pick-' + room?.code) || activeId();
+  const opts = [['template', 'Пробний шаблон', TEMPLATE_QUESTIONS.length], ...getQuizzes().map(z => [z.id, z.name, z.questions.length])];
+  return opts.map(([id, name, n]) => `<option value="${esc(id)}" ${id === pick ? 'selected' : ''}>${esc(name)} (${n} питань)</option>`).join('');
+};
+async function pickQuiz(id){
+  const z = id === 'template' ? { name: 'Пробний шаблон', questions: TEMPLATE_QUESTIONS } : getQuizzes().find(x => x.id === id);
+  if (!z) throw new Error('Вікторину не знайдено.');
+  store.set('ts-quiz-' + room.code, JSON.stringify(z.questions));
+  store.set('ts-pick-' + room.code, id);
+  await updateState({ ...state, total: z.questions.length, quiz_name: z.name });
+  toast('Вікторину змінено', true);
+}
+
 async function createRoom(){
   const code = String(Math.floor(100000 + Math.random() * 900000)), key = uuid();
   const quiz = activeQuiz() || TEMPLATE_QUESTIONS;
+  const quizName = activeId() === 'template' ? 'Пробний шаблон' : (getQuizzes().find(x => x.id === activeId())?.name || 'Пробний шаблон');
   store.set('ts-quiz-' + code, JSON.stringify(quiz));
+  store.set('ts-pick-' + code, activeId());
   const { data, error } = await sb.from('ts_rooms')
-    .insert({ code, host_key_hash: await sha256(key), game_state: { phase: 'lobby', round: 0, round_key: '', cards: [], last_delta: {}, total: quiz.length } })
+    .insert({ code, host_key_hash: await sha256(key), game_state: { phase: 'lobby', round: 0, round_key: '', cards: [], last_delta: {}, total: quiz.length, quiz_name: quizName } })
     .select('id,code,game_state').single();
   if (error) throw error;
   store.set('ts-host-' + code, key);
@@ -1076,6 +1064,9 @@ function hostView(){
         <h2>Гравці · ${players.length}</h2>
         ${playerList()}
       </div>
+      <div class="stack"><h2>Вікторина</h2>
+        <select id="quizPick">${quizOptions()}</select>
+      </div>
       <button class="btn primary block" id="start" ${players.length < 1 ? 'disabled' : ''}>Почати гру</button>
     </div>`;
   if (state.phase === 'final') return finalView(true);
@@ -1184,6 +1175,8 @@ function bindHost(){
   on('copy', async () => { await navigator.clipboard?.writeText(room.code); toast('Код скопійовано', true); });
   on('qr', async () => showQR());
   on('start', () => beginRound(0));
+  const pick = $('#quizPick');
+  if (pick) pick.onchange = e => act(null, () => pickQuiz(e.target.value));
   on('show', showCards);
   on('reveal', scoreRound);
   on('next', () => state.round >= totalRounds() - 1 ? updateState({ ...state, phase: 'final' }) : beginRound(state.round + 1));
@@ -1260,6 +1253,7 @@ function playerView(){
     <div class="screen">
       ${chip}
       <div class="head"><span class="kicker">Кімната ${room.code}</span><h1>Ти в грі!</h1></div>
+      <p class="lead">Вікторина: ${esc(state.quiz_name || 'Пробний шаблон')}</p>
       ${waiting('Чекаємо на старт')}
       <div class="stack"><h2>Гравці · ${players.length}</h2>${playerList()}</div>
     </div>`;
