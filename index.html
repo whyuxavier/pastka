@@ -260,7 +260,7 @@ dialog.panel[open]{animation:slide .22s ease-out}
 .hero-art .check{opacity:0;animation:opt-in .4s ease-out 1s forwards}
 @keyframes opt-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.hero-art .opt,.hero-art .check{opacity:1;animation:none}}
-@media (max-width:620px){.hero{grid-template-columns:1fr}.hero-art{justify-self:center;max-width:280px}}
+@media (max-width:620px){.hero{grid-template-columns:1fr}.hero-art{display:none}}
 /* Editor */
 textarea{font:inherit;color:var(--ink);width:100%;min-height:96px;padding:12px 14px;border:1.5px solid var(--line);border-radius:18px;background:var(--surface-solid);font-size:16px;resize:vertical}
 textarea::placeholder{color:#5d6a62}
@@ -539,6 +539,7 @@ function checkQuiz(list){
     if (!x.q) warns.push(`${n}: порожнє питання`);
     else if (!x.q.includes('___')) warns.push(`${n}: немає пропуску ___`);
     if (!x.a) warns.push(`${n}: немає правди`);
+    if (!x.d) warns.push(`${n}: немає пастки`);
     if (x.a && x.d && !x.same && norm(x.a) === norm(x.d)) warns.push(`${n}: пастка збігається з правдою`);
   });
   return warns;
@@ -656,7 +657,7 @@ function editorList(){
       <ul class="schema">
         <li><b>Питання</b> — речення, де відповідь замінена на ___</li>
         <li><b>Правда</b> — правильна відповідь: кожен, хто її обрав, отримує +2</li>
-        <li><b>Пастка</b> — правдоподібна неправильна відповідь: кожен, хто її обрав, отримує −1 (необов'язково)</li>
+        <li><b>Пастка</b> — правдоподібна неправильна відповідь: кожен, хто її обрав, отримує −1 (обов'язково)</li>
         <li><b>Джерело</b> — де перевірити факт (необов'язково)</li>
       </ul>
       <input id="newName" maxlength="60" placeholder="Назва вікторини, наприклад «Цифрова безпека, 5 клас»">
@@ -825,7 +826,7 @@ function renderEditor(){
 function saveDraft(){
   ed.questions = ed.questions.filter(x => x.q || x.a || x.d);
   if (!ed.questions.length) { toast('Додайте хоча б одне питання'); return; }
-  if (ed.questions.some(x => !x.q || !x.a)) { toast('У кожного питання мають бути текст і правда'); renderEditor(); return; }
+  if (ed.questions.some(x => !x.q || !x.a || !x.d)) { toast('У кожного питання мають бути питання, правда і пастка'); renderEditor(); return; }
   const list = getQuizzes(), id = ed.id || uuid();
   const item = { id, name: ed.name || 'Без назви', questions: ed.questions };
   const i = list.findIndex(x => x.id === id);
