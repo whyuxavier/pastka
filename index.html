@@ -496,21 +496,22 @@ const cleanQ = x => ({ q: String(x.q ?? '').trim(), a: String(x.a ?? '').trim(),
 const emptyQ = () => cleanQ({});
 
 function parseText(text){
+  // Fields are found by their labels, so both line-by-line and one-line input work.
+  const src = String(text);
+  const marks = [...src.matchAll(/(питання|правда|пастка|особисте|джерело)\s*[:\-–]\s*/gi)];
   const items = []; let cur = null;
   const flush = () => { if (cur && (cur.q || cur.a || cur.d)) items.push(cleanQ(cur)); cur = null; };
-  for (const raw of String(text).split(/\r?\n/)){
-    const line = raw.trim();
-    if (!line){ flush(); continue; }
-    const m = line.match(/^(питання|правда|пастка|особисте|джерело)\s*[:\-–]\s*(.*)$/i);
-    if (!m) continue;
-    const key = m[1].toLowerCase(), val = m[2].trim();
-    if (key === 'питання'){ flush(); cur = emptyQ(); cur.q = val; continue; }
+  marks.forEach((m, i) => {
+    const key = m[1].toLowerCase();
+    const stop = i + 1 < marks.length ? marks[i + 1].index : src.length;
+    const val = src.slice(m.index + m[0].length, stop).replace(/\s+/g, ' ').trim();
+    if (key === 'питання'){ flush(); cur = emptyQ(); cur.q = val; return; }
     if (!cur) cur = emptyQ();
     if (key === 'правда') cur.a = val;
     else if (key === 'пастка') cur.d = val;
-    else if (key === 'особисте') cur.same = /^(так|yes|1|\+)$/i.test(val);
+    else if (key === 'особисте') cur.same = /^(так|yes|1|\+)/i.test(val);
     else if (key === 'джерело') cur.source = val;
-  }
+  });
   flush();
   return items;
 }
