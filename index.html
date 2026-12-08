@@ -548,6 +548,17 @@ const safeName = s => (s.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'quiz');
 
 let ed = null; // draft being edited: { id, name, questions }
 
+const promptFor = theme => `Склади 10 питань для вікторини «Варіанти» на тему: ${theme}.
+Поверни відповідь тільки у такому форматі, без коментарів і нумерації:
+
+Питання: речення з одним пропуском ___
+Правда: правильна відповідь, коротко
+Пастка: правдоподібна, але неправильна відповідь
+Джерело: назва або посилання, де можна перевірити
+
+Між питаннями залишай порожній рядок.
+Правда і пастка мають бути одного типу й приблизно однакової довжини.
+Факти мають бути перевірними.`;
 function editorList(){
   ed = null;
   const quizzes = getQuizzes(), active = activeId();
@@ -571,6 +582,13 @@ function editorList(){
       ${quizzes.map(z => card(z.id, z.name, z.questions.length, true)).join('')}
     </div>
     <div class="card">
+      <h2>Створити питання через ШІ</h2>
+      <p class="lead">Скопіюйте промпт, вставте в будь-який ШІ-чат (ChatGPT, Gemini, Claude тощо), а отриманий текст вставте в поле «Нова вікторина» нижче.</p>
+      <input id="promptTheme" maxlength="120" placeholder="Тема, наприклад «цифрова безпека, 5 клас»">
+      <textarea id="promptText" readonly></textarea>
+      <button class="btn accent block" id="copyPrompt">Скопіювати промпт</button>
+    </div>
+    <div class="card">
       <h2>Нова вікторина</h2>
       <input id="newName" maxlength="60" placeholder="Назва, наприклад «Цифрова безпека, 5 клас»">
       <button class="btn primary block" data-act="new">Нова вручну</button>
@@ -580,6 +598,13 @@ function editorList(){
     </div>
     <button class="btn ghost block" id="backHome">← На головну</button>
   </div>`;
+  const refreshPrompt = () => { $('#promptText').value = promptFor($('#promptTheme').value.trim() || '___тема___'); };
+  $('#promptTheme').oninput = refreshPrompt; refreshPrompt();
+  $('#copyPrompt').onclick = async () => {
+    const box = $('#promptText');
+    try { await navigator.clipboard.writeText(box.value); toast('Промпт скопійовано', true); }
+    catch { box.removeAttribute('readonly'); box.select(); box.setAttribute('readonly', ''); toast('Виділіть текст і скопіюйте вручну'); }
+  };
   $('#backHome').onclick = home;
   $('#fileIn').onchange = e => importFile(e.target.files[0]).finally(() => { e.target.value = ''; });
   app.querySelectorAll('[data-act]').forEach(b => b.onclick = () => editorAction(b.dataset.act, b.dataset.id));
