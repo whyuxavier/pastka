@@ -282,6 +282,10 @@ textarea:focus{outline:none;border-color:var(--pink-d);box-shadow:0 0 0 4px #78e
 .btn.primary{background:#78e838;color:#0e120d}
 .btn.accent{background:#f0489a;color:#0e120d}
 .btn.ghost{background:#1c211d80}
+select{font:inherit;color:var(--ink);width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface-solid)}
+.howto{font-size:14px;color:var(--muted)}
+.howto summary{cursor:pointer;color:var(--ink);font-weight:800}
+.howto p{margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -559,6 +563,48 @@ const promptFor = theme => `Склади 10 питань для вікторин
 Між питаннями залишай порожній рядок.
 Правда і пастка мають бути одного типу й приблизно однакової довжини.
 Факти мають бути перевірними.`;
+const AI_KEY = 'vr-ai';
+const AI_DEFAULT_MODEL = { gemini: 'gemini-flash-latest', groq: 'llama-3.3-70b-versatile' };
+const aiSettings = () => { try { return { provider: 'gemini', model: '', key: '', ...JSON.parse(store.get(AI_KEY) || '{}') }; } catch { return { provider: 'gemini', model: '', key: '' }; } };
+const saveAi = v => store.set(AI_KEY, JSON.stringify(v));
+
+async function callAi(prompt){
+  const { provider, key, model } = aiSettings();
+  if (!key) throw new Error('Спочатку вставте ключ у розділі «Генерація через ШІ».');
+  const m = model || AI_DEFAULT_MODEL[provider];
+  const url = provider === 'gemini'
+    ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`
+    : 'https://api.groq.com/openai/v1/chat/completions';
+  const headers = provider === 'gemini'
+    ? { 'Content-Type': 'application/json', 'x-goog-api-key': key }
+    : { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key };
+  const body = provider === 'gemini'
+    ? { contents: [{ parts: [{ text: prompt }] }] }
+    : { model: m, messages: [{ role: 'user', content: prompt }] };
+  const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error?.message || `Сервіс відповів помилкою ${res.status}.`);
+  const text = provider === 'gemini'
+    ? data.candidates?.[0]?.content?.parts?.map(p => p.text).join('')
+    : data.choices?.[0]?.message?.content;
+  if (!text) throw new Error('ШІ не повернув текст. Спробуйте ще раз.');
+  return text;
+}
+
+async function generateWithAi(){
+  const theme = $('#promptTheme').value.trim();
+  if (!theme) { $('#promptTheme').focus(); toast('Введіть тему'); return; }
+  const btn = $('#genAi'); btn.disabled = true; btn.textContent = 'Генерую…';
+  try {
+    const { items } = parseAny(await callAi(promptFor(theme)));
+    if (!items.length) throw new Error('Не вдалося розібрати відповідь ШІ. Спробуйте ще раз.');
+    openDraft(null, theme, items);
+  } catch (e) {
+    toast(e.message);
+    btn.disabled = false; btn.textContent = 'Згенерувати';
+  }
+}
+
 function editorList(){
   ed = null;
   const quizzes = getQuizzes(), active = activeId();
@@ -587,6 +633,27 @@ function editorList(){
       <input id="promptTheme" maxlength="120" placeholder="Тема, наприклад «цифрова безпека, 5 клас»">
       <textarea id="promptText" readonly></textarea>
       <button class="btn accent block" id="copyPrompt">Скопіювати промпт</button>
+      <button class="btn primary block" id="genAi">Згенерувати</button>
+    </div>
+    <div class="card">
+      <h2>Генерація через ШІ (необов'язково)</h2>
+      <p class="lead" id="aiStatus"></p>
+      <label class="lbl" for="aiProvider">Сервіс</label>
+      <select id="aiProvider"><option value="gemini">Google Gemini</option><option value="groq">Groq</option></select>
+      <label class="lbl" for="aiKey">Ключ API</label>
+      <input type="password" id="aiKey" autocomplete="off" placeholder="Вставте ключ">
+      <label class="lbl" for="aiModel">Модель (необов'язково, порожнє значення — стандартна)</label>
+      <input type="text" id="aiModel" autocomplete="off" placeholder="наприклад gemini-flash-latest">
+      <button class="btn primary block" id="saveAi">Зберегти ключ</button>
+      <button class="btn ghost block" id="clearAi">Видалити ключ з цього пристрою</button>
+      <details class="howto">
+        <summary>Як отримати ключ і куди його вставити</summary>
+        <p><b>Gemini:</b> відкрийте aistudio.google.com, увійдіть зі свого Google-акаунта, натисніть Create API key і скопіюйте ключ.</p>
+        <p><b>Groq:</b> відкрийте console.groq.com, зареєструйтеся, у розділі API Keys натисніть Create API Key і скопіюйте ключ.</p>
+        <p>Вставте ключ у поле «Ключ API», виберіть сервіс і натисніть «Зберегти ключ». Ключ зберігається лише в цьому браузері, на кожному пристрої його треба вставити окремо.</p>
+        <p>Не публікуйте ключ і не надсилайте його в чатах. Якщо він потрапив стороннім, відкличте його в консолі сервісу і створіть новий.</p>
+        <p>Без ключа теж можна: скопіюйте промпт вище, вставте в будь-який ШІ-чат і відповідь вставте в поле «Нова вікторина» нижче.</p>
+      </details>
     </div>
     <div class="card">
       <h2>Нова вікторина</h2>
@@ -600,6 +667,17 @@ function editorList(){
   </div>`;
   const refreshPrompt = () => { $('#promptText').value = promptFor($('#promptTheme').value.trim() || '___тема___'); };
   $('#promptTheme').oninput = refreshPrompt; refreshPrompt();
+  const ai = aiSettings();
+  $('#aiProvider').value = ai.provider; $('#aiModel').value = ai.model || '';
+  $('#aiStatus').textContent = ai.key ? 'Ключ збережено на цьому пристрої (…' + ai.key.slice(-4) + ').' : 'Ключ ще не збережено.';
+  $('#saveAi').onclick = () => {
+    const prev = aiSettings(), key = $('#aiKey').value.trim() || prev.key;
+    if (!key) { $('#aiKey').focus(); toast('Вставте ключ'); return; }
+    saveAi({ provider: $('#aiProvider').value, model: $('#aiModel').value.trim(), key });
+    toast('Ключ збережено', true); editorList();
+  };
+  $('#clearAi').onclick = () => { store.del(AI_KEY); toast('Ключ видалено з цього пристрою', true); editorList(); };
+  $('#genAi').onclick = generateWithAi;
   $('#copyPrompt').onclick = async () => {
     const box = $('#promptText');
     try { await navigator.clipboard.writeText(box.value); toast('Промпт скопійовано', true); }
