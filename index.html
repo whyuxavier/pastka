@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f7f3">
+<meta name="theme-color" content="#111412">
 <title>Варіанти</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f5f7f3'/%3E%3Crect x='12' y='14' width='40' height='36' rx='7' fill='%23ffffff' stroke='%239cc5b2' stroke-width='3'/%3E%3Crect x='19' y='24' width='26' height='6' rx='3' fill='%23cfe3d9'/%3E%3Crect x='19' y='35' width='18' height='5' rx='2.5' fill='%234a8a72'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111412'/%3E%3Crect x='12' y='14' width='40' height='36' rx='7' fill='%23161a17' stroke='%2378e838' stroke-width='3'/%3E%3Crect x='19' y='24' width='26' height='6' rx='3' fill='%2378e838'/%3E%3Crect x='19' y='35' width='18' height='5' rx='2.5' fill='%23f0489a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -13,12 +13,12 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
 :root{
-  color-scheme:light;
-  --paper:#f5f7f3;--surface:#ffffffc7;--surface-solid:#fbfcfa;--field:#f3f6f2;--line:#dfe6df;
-  --ink:#2e3b37;--muted:#6c7a74;
-  --pink:#9cc5b2;--pink-d:#4a8a72;--yellow:#e4dcc2;--orange:#cdb89a;--orange-d:#7d6b45;
-  --blue:#bcd4e0;--blue-d:#4f7d8c;--mint:#cfe3d9;--mint-d:#3c7d64;--lilac:#c9d6e6;--red:#b5585c;
-  --shadow:0 10px 30px -12px #8aa59a66,0 2px 6px -2px #9aa59f33;
+  color-scheme:dark;
+  --paper:#111412;--surface:#1c211dc7;--surface-solid:#171b18;--field:#161a17;--line:#2c3530;
+  --ink:#eef3ea;--muted:#9aa89d;
+  --pink:#78e838;--pink-d:#f0489a;--yellow:#b8f838;--orange:#d82878;--orange-d:#f0489a;
+  --blue:#5fd3c4;--blue-d:#3fb3a6;--mint:#26331f;--mint-d:#78e838;--lilac:#b48cf0;--red:#ff5f6d;
+  --shadow:0 10px 30px -12px #00000066,0 2px 6px -2px #00000033;
   --blob:26px 30px 24px 32px / 30px 24px 32px 26px;
   --safe-b:env(safe-area-inset-bottom,0px);
 }
@@ -42,7 +42,7 @@ header{width:min(100% - 32px,640px);margin:0 auto;padding:16px 0 8px;display:fle
 .logo span{color:var(--pink-d)}
 .status{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--muted)}
 .status i{width:9px;height:9px;border-radius:50%;background:#cfc6d8}
-.status.on i{background:var(--mint-d);box-shadow:0 0 0 4px #cfe3d988}
+.status.on i{background:var(--mint-d);box-shadow:0 0 0 4px #26331f88}
 .icon-btn{width:46px;height:46px;display:grid;place-items:center;border-radius:16px 18px 15px 19px;background:var(--surface);box-shadow:var(--shadow);color:var(--ink)}
 .icon-btn:hover{background:#fff}
 .icon-btn svg{width:22px;height:22px}
@@ -65,13 +65,13 @@ h2{font-size:15px;font-weight:700;color:var(--muted)}
 .btn:hover{filter:saturate(1.15) brightness(1.02)}
 .btn:active{transform:scale(.98) rotate(-.3deg)}
 .btn:disabled{opacity:.45;cursor:default;transform:none;filter:grayscale(.4)}
-.btn.primary{background:radial-gradient(90% 130% at 15% 10%,#eef6f2 0,var(--pink) 55%,#7fb3a0 100%)}
-.btn.accent{background:radial-gradient(90% 130% at 15% 10%,#f7f3e4 0,var(--yellow) 50%,var(--orange) 100%)}
-.btn.ghost{background:#ffffffa6;box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.primary{background:radial-gradient(90% 130% at 15% 10%,#1f2a1c 0,var(--pink) 55%,#5ac83a 100%)}
+.btn.accent{background:radial-gradient(90% 130% at 15% 10%,#22301c 0,var(--yellow) 50%,var(--orange) 100%)}
+.btn.ghost{background:#1c211da6;box-shadow:inset 0 0 0 1.5px var(--line)}
 .btn.block{width:100%}
 input[type=text],input:not([type]){width:100%;min-height:58px;padding:14px 16px;border:1.5px solid var(--line);border-radius:18px 22px 17px 21px;background:var(--surface-solid);font-size:17px;font-weight:700;transition:border-color .15s,box-shadow .15s}
 input::placeholder{color:#bcb2c8}
-input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 4px #9cc5b240}
+input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 4px #78e83840}
 .code-input{text-align:center;font-weight:900!important;font-size:26px!important;letter-spacing:.3em}
 .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;font-weight:700}
 .divider::before,.divider::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
@@ -82,10 +82,10 @@ input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 4px #9cc5b240
 
 /* Players */
 .players{display:flex;flex-direction:column;gap:8px}
-.player{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px 20px 15px 19px;background:var(--surface);box-shadow:0 2px 8px -4px #9aa59f55;font-weight:700}
+.player{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px 20px 15px 19px;background:var(--surface);box-shadow:0 2px 8px -4px #00000055;font-weight:700}
 .player .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .player .score{color:var(--pink-d);font-size:15px;font-weight:700}
-.player.me{box-shadow:inset 0 0 0 2px var(--yellow),0 2px 8px -4px #9aa59f55}
+.player.me{box-shadow:inset 0 0 0 2px var(--yellow),0 2px 8px -4px #00000055}
 .empty{color:var(--muted);text-align:center;padding:14px;font-size:14px}
 
 /* Progress */
@@ -107,14 +107,14 @@ button.choice:hover:not(:disabled){background:#fff;transform:translateY(-1px)}
 .choice .txt{display:flex;flex-direction:column;gap:2px}
 .choice small{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .choice.selected{background:radial-gradient(120% 140% at 10% 0,#fff,#fff1c4);box-shadow:inset 0 0 0 2.5px var(--yellow),var(--shadow)}
-.choice.truth{background:radial-gradient(120% 140% at 10% 0,#fff,#e3efe9);box-shadow:inset 0 0 0 2.5px var(--mint),var(--shadow)}
+.choice.truth{background:radial-gradient(120% 140% at 10% 0,#fff,#1f2d19);box-shadow:inset 0 0 0 2.5px var(--mint),var(--shadow)}
 .choice.truth small{color:var(--mint-d)}
 .choice.host{background:radial-gradient(120% 140% at 10% 0,#fff,#ffe4d2);box-shadow:inset 0 0 0 2.5px var(--orange),var(--shadow)}
 .choice.host small{color:var(--orange-d)}
 
 .chip{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;background:var(--surface);box-shadow:var(--shadow);font-size:14px;font-weight:800}
 .chip b{color:var(--pink-d);font-size:14px}
-.done{display:flex;align-items:center;gap:12px;padding:16px;border-radius:var(--blob);background:radial-gradient(120% 140% at 10% 0,#fff,#e3efe9);color:#2a6b4f;font-weight:800;box-shadow:var(--shadow)}
+.done{display:flex;align-items:center;gap:12px;padding:16px;border-radius:var(--blob);background:radial-gradient(120% 140% at 10% 0,#fff,#1f2d19);color:#2a6b4f;font-weight:800;box-shadow:var(--shadow)}
 .done svg{width:24px;height:24px;flex:none}
 .delta{font-weight:900;font-size:clamp(48px,15vw,76px);line-height:1;text-align:center;padding:8px 0}
 .delta.plus{color:var(--mint-d)}.delta.minus{color:var(--red)}.delta.zero{color:var(--muted)}
@@ -136,7 +136,7 @@ button.choice:hover:not(:disabled){background:#fff;transform:translateY(-1px)}
 @keyframes shake{to{transform:translateY(1.5px)}}
 
 /* Podium */
-.winner{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 20px 24px;text-align:center;border-radius:34px 40px 30px 42px / 40px 30px 42px 34px;background:radial-gradient(90% 90% at 50% 0,#fff 0,#fff3c6 45%,#ffd9b8 80%,#ffc6da 100%);box-shadow:0 0 0 3px #e4dcc299,0 18px 40px -16px #4a8a7288}
+.winner{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 20px 24px;text-align:center;border-radius:34px 40px 30px 42px / 40px 30px 42px 34px;background:radial-gradient(90% 90% at 50% 0,#fff 0,#fff3c6 45%,#ffd9b8 80%,#ffc6da 100%);box-shadow:0 0 0 3px #b8f83899,0 18px 40px -16px #f0489a88}
 .winner.pop{animation:pop .7s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
 .winner .crown{width:64px;height:auto;margin-bottom:2px}
@@ -156,7 +156,7 @@ button.choice:hover:not(:disabled){background:#fff;transform:translateY(-1px)}
 
 /* Toast */
 .toast{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));transform:translate(-50%,20px);max-width:min(92vw,420px);padding:14px 18px;border-radius:18px;background:#ffe1e3;color:#8c2d39;font-weight:800;font-size:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s;z-index:70}
-.toast.ok{background:#e3efe9;color:#24614a}
+.toast.ok{background:#1f2d19;color:#24614a}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* Panel */
@@ -171,21 +171,21 @@ button.choice:hover:not(:disabled){background:#fff;transform:translateY(-1px)}
 /* Round breakdown */
 .choice.reveal{flex-direction:column;align-items:stretch;gap:10px}
 .choice-top{display:flex;align-items:center;gap:14px}
-.pts{margin-left:auto;flex:none;font-weight:900;font-size:15px;padding:4px 11px;border-radius:99px;background:#ffffffd9;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pts{margin-left:auto;flex:none;font-weight:900;font-size:15px;padding:4px 11px;border-radius:99px;background:#1c211dd9;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pts.plus{color:var(--mint-d)}.pts.minus{color:var(--red)}.pts.zero{color:var(--muted)}
 .voters{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--muted);padding-left:50px}
-.vchip{display:inline-flex;align-items:center;gap:6px;padding:3px 11px 3px 3px;border-radius:99px;background:#ffffffd9;color:var(--ink)}
+.vchip{display:inline-flex;align-items:center;gap:6px;padding:3px 11px 3px 3px;border-radius:99px;background:#1c211dd9;color:var(--ink)}
 .vchip .avatar{width:22px;height:22px;font-size:11px}
 .vchip.me{box-shadow:inset 0 0 0 2px var(--yellow)}
 .reasons{display:flex;flex-direction:column;gap:8px}
-.reason{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px 20px 15px 19px;background:var(--surface);box-shadow:0 2px 8px -4px #9aa59f55;font-weight:700;font-size:15px}
+.reason{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px 20px 15px 19px;background:var(--surface);box-shadow:0 2px 8px -4px #00000055;font-weight:700;font-size:15px}
 .gain{font-weight:900;font-size:13px;padding:2px 9px;border-radius:99px;background:var(--field);font-variant-numeric:tabular-nums}
-.gain.plus{color:var(--mint-d);background:#e3efe9}.gain.minus{color:var(--red);background:#ffe1e3}
+.gain.plus{color:var(--mint-d);background:#1f2d19}.gain.minus{color:var(--red);background:#ffe1e3}
 .chip .avatar{width:26px;height:26px;font-size:12px;margin-left:-8px}
 .who{display:flex;flex-wrap:wrap;gap:8px}
-.who span{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:99px;background:var(--surface);box-shadow:0 2px 8px -4px #9aa59f55;font-size:14px;font-weight:800;color:var(--muted);transition:background .2s,color .2s}
+.who span{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:99px;background:var(--surface);box-shadow:0 2px 8px -4px #00000055;font-size:14px;font-weight:800;color:var(--muted);transition:background .2s,color .2s}
 .who .avatar{width:28px;height:28px;font-size:12px;filter:grayscale(.7);opacity:.6;transition:.2s}
-.who span.ok{color:var(--ink);background:radial-gradient(120% 140% at 10% 0,#fff,#e3efe9)}
+.who span.ok{color:var(--ink);background:radial-gradient(120% 140% at 10% 0,#fff,#1f2d19)}
 .who span.ok .avatar{filter:none;opacity:1}
 .who span.ok::after{content:"";width:16px;height:16px;background:var(--mint-d);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat}
 .row{display:flex;gap:10px}.row>*{flex:1}
@@ -263,8 +263,8 @@ dialog.panel[open]{animation:slide .22s ease-out}
 @media (max-width:620px){.hero{grid-template-columns:1fr}.hero-art{justify-self:center;max-width:280px}}
 /* Editor */
 textarea{font:inherit;color:var(--ink);width:100%;min-height:96px;padding:12px 14px;border:1.5px solid var(--line);border-radius:18px;background:var(--surface-solid);font-size:16px;resize:vertical}
-textarea::placeholder{color:#a9b4ae}
-textarea:focus{outline:none;border-color:var(--pink-d);box-shadow:0 0 0 4px #9cc5b240}
+textarea::placeholder{color:#5d6a62}
+textarea:focus{outline:none;border-color:var(--pink-d);box-shadow:0 0 0 4px #78e83840}
 .btn.sm{min-height:42px;width:auto;padding:8px 14px;font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .row.between{justify-content:space-between;align-items:center}
@@ -275,15 +275,19 @@ textarea:focus{outline:none;border-color:var(--pink-d);box-shadow:0 0 0 4px #9cc
 .ed-item{gap:8px}
 .lbl{font-size:13px;color:var(--muted);font-weight:700}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px}
-.warn{color:var(--orange-d);font-size:14px;background:#f6f1e4;border-radius:14px;padding:12px 14px}
+.warn{color:var(--orange-d);font-size:14px;background:#2a2514;border-radius:14px;padding:12px 14px}
 .file-btn{position:relative;cursor:pointer;text-align:center}
 .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.btn{background:#1c211d}
+.btn.primary{background:#78e838;color:#0e120d}
+.btn.accent{background:#f0489a;color:#0e120d}
+.btn.ghost{background:#1c211d80}
 </style>
 </head>
 <body>
 <svg class="wash" aria-hidden="true">
   <defs>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#7a9a8c" stroke-opacity=".16"/></pattern>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#78e838" stroke-opacity=".12"/></pattern>
     <radialGradient id="fadeG" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
     <mask id="fadeM"><rect width="100%" height="100%" fill="url(#fadeG)"/></mask>
   </defs>
@@ -353,18 +357,14 @@ const TEMPLATE_QUESTIONS = [
   // same: гравець може написати правду чи пастку ведучого — його відповідь стане окремою карткою-двійником
   {q:'Національна тварина Шотландії — ___.', a:'єдиноріг', d:'благородний олень'},
   {q:'Вомбати какають ___.', a:'кубиками', d:'раз на тиждень'},
-  {q:'Юля незаконно перетнула кордон країни ___.', a:'Білорусь', d:'Молдова', same:true},
   {q:'У Японії є професія «осія» — люди, які ___.', a:'заштовхують пасажирів у вагони метро', d:'будять пасажирів на кінцевій'},
   {q:'Англійською зграю ворон називають «___».', a:'вбивство (a murder)', d:'парламент'},
   {q:'Мед, знайдений у давньоєгипетських гробницях, через тисячі років ___.', a:'досі був їстівним', d:'перетворився на бурштин'},
-  {q:'На Юліне 17-те день народження у гуртожитку вечір закінчився киданням яєць з вікна, бо ___.', a:'у гуртожиток залізли чужі хлопці', d:'сусіди з поверху вище вкрали торт', same:true},
   {q:'Влітку Ейфелева вежа ___.', a:'стає вищою приблизно на 15 см', d:'трохи нахиляється на південь'},
   {q:'Найкоротша війна в історії (Британія проти Занзібару, 1896) тривала ___.', a:'менше години, близько 38 хвилин', d:'рівно одну добу'},
-  {q:'У дитинстві Юля мріяла, щоб її звали ___.', a:'Наташа', d:'Аліна', same:true},
   {q:'Перший будильник, який зробив Леві Хатчинс у 1787 році, ___.', a:'міг дзвонити лише о 4-й ранку', d:'будив пострілом холостого набою'},
   {q:'Фламінго рожеві, бо ___.', a:'їдять рачків і водорості з рожевими пігментами', d:'так відбивається сонце від солоної води'},
   {q:'Морські видри під час сну ___.', a:'тримаються за лапки, щоб їх не рознесло течією', d:'закопуються в мокрий пісок'},
-  {q:'У школі Саша Гудзь прозвав Юлю «___», і однокласники кликали її так кілька років.', a:'Юлінда', d:'Юляшка', same:true},
   {q:'З точки зору ботаніки банани — це ___.', a:'ягоди', d:'горіхи'},
   {q:'У восьминога ___ серця.', a:'три', d:'два'}
 ];
@@ -467,14 +467,14 @@ async function act(btn, fn){
 }
 
 const HERO_ART = `<svg class="hero-art" viewBox="0 0 320 260" aria-hidden="true">
-        <rect x="8" y="8" width="304" height="244" rx="22" fill="#fbfcfa" stroke="#dfe6df" stroke-width="2"/>
-        <path d="M8 30a22 22 0 0 1 22-22h268a22 22 0 0 1 22 22v8H8z" fill="#e9f1ec"/>
-        <circle cx="28" cy="19" r="4" fill="#9cc5b2"/><circle cx="40" cy="19" r="4" fill="#cfe3d9"/><circle cx="52" cy="19" r="4" fill="#cfe3d9"/>
-        <text x="30" y="70" font-family="Nunito,system-ui,sans-serif" font-weight="800" font-size="17" fill="#2e3b37">Національна тварина</text>
-        <text x="30" y="94" font-family="Nunito,system-ui,sans-serif" font-weight="800" font-size="17" fill="#2e3b37">Шотландії — <tspan fill="#4a8a72">___</tspan>.</text>
-        <g class="opt o1"><rect x="30" y="116" width="260" height="36" rx="12" fill="#ffffff" stroke="#dfe6df" stroke-width="2"/><circle cx="50" cy="134" r="11" fill="#e9f1ec"/><text x="50" y="138.5" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#2e3b37">А</text><text x="72" y="139" font-family="Nunito,sans-serif" font-weight="700" font-size="14" fill="#2e3b37">єдиноріг</text></g>
-        <g class="opt o2"><rect x="30" y="162" width="260" height="36" rx="12" fill="#e3efe9" stroke="#4a8a72" stroke-width="2"/><circle cx="50" cy="180" r="11" fill="#cfe3d9"/><text x="50" y="184.5" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#2e3b37">Б</text><text x="72" y="185" font-family="Nunito,sans-serif" font-weight="700" font-size="14" fill="#2e3b37">благородний олень</text><path class="check" d="M266 180l4 4 8-9" fill="none" stroke="#4a8a72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
-        <g class="opt o3"><rect x="30" y="208" width="260" height="36" rx="12" fill="#ffffff" stroke="#dfe6df" stroke-width="2"/><circle cx="50" cy="226" r="11" fill="#e9f1ec"/><text x="50" y="230.5" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#2e3b37">В</text><text x="72" y="231" font-family="Nunito,sans-serif" font-weight="700" font-size="14" fill="#2e3b37">вомбат</text></g>
+        <rect x="8" y="8" width="304" height="244" rx="22" fill="#171b18" stroke="#2c3530" stroke-width="2"/>
+        <path d="M8 30a22 22 0 0 1 22-22h268a22 22 0 0 1 22 22v8H8z" fill="#232b25"/>
+        <circle cx="28" cy="19" r="4" fill="#78e838"/><circle cx="40" cy="19" r="4" fill="#26331f"/><circle cx="52" cy="19" r="4" fill="#26331f"/>
+        <text x="30" y="70" font-family="Nunito,system-ui,sans-serif" font-weight="800" font-size="17" fill="#eef3ea">Національна тварина</text>
+        <text x="30" y="94" font-family="Nunito,system-ui,sans-serif" font-weight="800" font-size="17" fill="#eef3ea">Шотландії — <tspan fill="#f0489a">___</tspan>.</text>
+        <g class="opt o1"><rect x="30" y="116" width="260" height="36" rx="12" fill="#1c211d" stroke="#2c3530" stroke-width="2"/><circle cx="50" cy="134" r="11" fill="#232b25"/><text x="50" y="138.5" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#eef3ea">А</text><text x="72" y="139" font-family="Nunito,sans-serif" font-weight="700" font-size="14" fill="#eef3ea">єдиноріг</text></g>
+        <g class="opt o2"><rect x="30" y="162" width="260" height="36" rx="12" fill="#1f2d19" stroke="#f0489a" stroke-width="2"/><circle cx="50" cy="180" r="11" fill="#26331f"/><text x="50" y="184.5" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#eef3ea">Б</text><text x="72" y="185" font-family="Nunito,sans-serif" font-weight="700" font-size="14" fill="#eef3ea">благородний олень</text><path class="check" d="M266 180l4 4 8-9" fill="none" stroke="#f0489a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g class="opt o3"><rect x="30" y="208" width="260" height="36" rx="12" fill="#1c211d" stroke="#2c3530" stroke-width="2"/><circle cx="50" cy="226" r="11" fill="#232b25"/><text x="50" y="230.5" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#eef3ea">В</text><text x="72" y="231" font-family="Nunito,sans-serif" font-weight="700" font-size="14" fill="#eef3ea">вомбат</text></g>
       </svg>`;
 
 /* ---------- local quizzes (no database: stored in this browser, exported as files) ---------- */
@@ -895,7 +895,7 @@ function qrSvg(text){
   const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
   const n = qr.getModuleCount(); let d = '';
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
-  return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR-код для входу в кімнату"><path d="${d}" fill="#2e3b37"/></svg>`;
+  return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR-код для входу в кімнату"><path d="${d}" fill="#eef3ea"/></svg>`;
 }
 function showQR(){
   if (!window.qrcode) throw new Error('Не вдалося створити QR-код. Скопіюй код кімнати.');
@@ -944,9 +944,9 @@ function hostView(){
 const revealHidden = () => `<div class="choices">${state.cards.map((c, i) => `<div class="choice"><i class="letter">${LETTERS[i]}</i><span class="txt">${esc(c.text)}</span></div>`).join('')}</div>`;
 
 const CROWN = `<svg class="crown" viewBox="0 0 80 56" aria-hidden="true">
-  <path d="M8 46 4 14l20 16L40 4l16 26 20-16-4 32Z" fill="#e4dcc2" stroke="#e8a93a" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M10 46h60v6H10z" fill="#cdb89a" stroke="#e8a93a" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="40" cy="30" r="5" fill="#9cc5b2"/><circle cx="22" cy="36" r="3.5" fill="#bcd4e0"/><circle cx="58" cy="36" r="3.5" fill="#cfe3d9"/>
+  <path d="M8 46 4 14l20 16L40 4l16 26 20-16-4 32Z" fill="#b8f838" stroke="#e8a93a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M10 46h60v6H10z" fill="#d82878" stroke="#e8a93a" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="40" cy="30" r="5" fill="#78e838"/><circle cx="22" cy="36" r="3.5" fill="#5fd3c4"/><circle cx="58" cy="36" r="3.5" fill="#26331f"/>
   <path d="M14 20q4 10 6 22" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6" fill="none"/>
 </svg>`;
 function finalView(isHost){
@@ -974,16 +974,16 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
 const DRUM = `<svg viewBox="0 0 240 200" aria-hidden="true">
   <defs><filter id="wcd"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs>
   <g class="drum">
-    <ellipse cx="120" cy="178" rx="86" ry="12" fill="#4a8a72" opacity=".12"/>
-    <path d="M40 86v68c0 13 36 24 80 24s80-11 80-24V86" fill="#9cc5b2" filter="url(#wcd)"/>
-    <path d="M40 92c0 13 36 24 80 24s80-11 80-24" fill="none" stroke="#e4dcc2" stroke-width="7"/>
-    <path d="M40 150c0 13 36 24 80 24s80-11 80-24" fill="none" stroke="#e4dcc2" stroke-width="7"/>
-    <path d="M52 108 76 160 100 116 124 166 148 116 172 160 192 110" fill="none" stroke="#bcd4e0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-    <ellipse cx="120" cy="86" rx="80" ry="22" fill="#f5f7f3" stroke="#4a8a72" stroke-width="4"/>
+    <ellipse cx="120" cy="178" rx="86" ry="12" fill="#f0489a" opacity=".12"/>
+    <path d="M40 86v68c0 13 36 24 80 24s80-11 80-24V86" fill="#78e838" filter="url(#wcd)"/>
+    <path d="M40 92c0 13 36 24 80 24s80-11 80-24" fill="none" stroke="#b8f838" stroke-width="7"/>
+    <path d="M40 150c0 13 36 24 80 24s80-11 80-24" fill="none" stroke="#b8f838" stroke-width="7"/>
+    <path d="M52 108 76 160 100 116 124 166 148 116 172 160 192 110" fill="none" stroke="#5fd3c4" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="120" cy="86" rx="80" ry="22" fill="#111412" stroke="#f0489a" stroke-width="4"/>
     <ellipse cx="104" cy="82" rx="34" ry="7" fill="#fff" opacity=".8"/>
   </g>
-  <g class="stick-l"><line x1="30" y1="22" x2="98" y2="80" stroke="#c88d5b" stroke-width="8" stroke-linecap="round"/><circle cx="98" cy="80" r="9" fill="#cdb89a"/></g>
-  <g class="stick-r"><line x1="210" y1="22" x2="142" y2="80" stroke="#c88d5b" stroke-width="8" stroke-linecap="round"/><circle cx="142" cy="80" r="9" fill="#cdb89a"/></g>
+  <g class="stick-l"><line x1="30" y1="22" x2="98" y2="80" stroke="#c88d5b" stroke-width="8" stroke-linecap="round"/><circle cx="98" cy="80" r="9" fill="#d82878"/></g>
+  <g class="stick-r"><line x1="210" y1="22" x2="142" y2="80" stroke="#c88d5b" stroke-width="8" stroke-linecap="round"/><circle cx="142" cy="80" r="9" fill="#d82878"/></g>
 </svg>`;
 
 let prevPhase = '', drumTimer = null, celebrateNext = false;
@@ -993,7 +993,7 @@ function showDrumroll(){
   drumTimer = setTimeout(() => { drumTimer = null; celebrateNext = true; lastViewKey = ''; render(); }, reducedMotion() ? 1500 : 3300);
 }
 
-const PALETTE = ['#9cc5b2','#e4dcc2','#cdb89a','#bcd4e0','#cfe3d9','#c9d6e6','#4a8a72'];
+const PALETTE = ['#78e838','#b8f838','#f0489a','#5fd3c4','#b48cf0','#ff5f6d','#d82878'];
 function celebrate(){
   if (reducedMotion()) return;
   // Balloons
