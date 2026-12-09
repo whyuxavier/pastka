@@ -38,7 +38,7 @@ h1,h2,.logo,.code,.code-input,.delta,.score,.letter,.chip b,.scoring b,.podium-s
 
 /* Header */
 header{width:min(100% - 32px,640px);margin:0 auto;padding:16px 0 8px;display:flex;align-items:center;gap:12px}
-.logo{font-weight:900;font-size:16px;line-height:1;margin-right:auto}
+.logo{font-weight:900;font-size:16px;line-height:1;margin-right:auto;color:inherit;text-decoration:none;cursor:pointer}
 .logo span{color:var(--pink-d)}
 .status{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--muted)}
 .status i{width:9px;height:9px;border-radius:50%;background:#cfc6d8}
@@ -328,7 +328,7 @@ dialog.panel{background-color:#111412}
   <rect width="100%" height="100%" fill="url(#grid)" mask="url(#fadeM)"/>
 </svg>
 <header>
-  <div class="logo">Варіанти</div>
+  <a class="logo" id="logoHome" href="#" aria-label="На головну">Варіанти</a>
   <div class="status" id="status"><i></i><span>Підключення…</span></div>
   <button class="icon-btn" id="menuBtn" aria-label="Меню" aria-haspopup="dialog">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -373,6 +373,7 @@ dialog.panel{background-color:#111412}
       <summary>Керування</summary>
       <p>Усе керується дотиком або мишею. На комп’ютері можна натиснути <b>Enter</b>, щоб надіслати відповідь чи код.</p>
     </details>
+    <a class="gh" href="https://youtube.com/@tochkazboru" target="_blank" rel="noopener">Точка збору</a>
     <a class="gh" href="https://github.com/whyuxavier/tochka-svyatkuvannya" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
       GitHub
@@ -500,16 +501,6 @@ async function act(btn, fn){
   finally { if (btn && btn.isConnected) btn.disabled = false; }
 }
 
-const HERO_ART = `<svg class="hero-art" viewBox="0 0 320 260" aria-hidden="true">
-        <rect x="8" y="8" width="304" height="244" rx="22" fill="#171b18" stroke="#2c3530" stroke-width="2"/>
-        <path d="M8 30a22 22 0 0 1 22-22h268a22 22 0 0 1 22 22v8H8z" fill="#232b25"/>
-        <circle cx="28" cy="19" r="4" fill="#78e838"/><circle cx="40" cy="19" r="4" fill="#26331f"/><circle cx="52" cy="19" r="4" fill="#26331f"/>
-        <text x="30" y="70" font-family="Nunito,system-ui,sans-serif" font-weight="800" font-size="17" fill="#eef3ea">Національна тварина</text>
-        <text x="30" y="94" font-family="Nunito,system-ui,sans-serif" font-weight="800" font-size="17" fill="#eef3ea">Шотландії — <tspan fill="#f0489a">___</tspan>.</text>
-        <g class="opt o1"><rect x="30" y="116" width="260" height="36" rx="12" fill="#1c211d" stroke="#2c3530" stroke-width="2"/><circle cx="50" cy="134" r="11" fill="#232b25"/><text x="50" y="138.5" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#eef3ea">А</text><text x="72" y="139" font-family="Nunito,sans-serif" font-weight="700" font-size="14" fill="#eef3ea">єдиноріг</text></g>
-        <g class="opt o2"><rect x="30" y="162" width="260" height="36" rx="12" fill="#1f2d19" stroke="#f0489a" stroke-width="2"/><circle cx="50" cy="180" r="11" fill="#26331f"/><text x="50" y="184.5" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#eef3ea">Б</text><text x="72" y="185" font-family="Nunito,sans-serif" font-weight="700" font-size="14" fill="#eef3ea">благородний олень</text><path class="check" d="M266 180l4 4 8-9" fill="none" stroke="#f0489a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
-        <g class="opt o3"><rect x="30" y="208" width="260" height="36" rx="12" fill="#1c211d" stroke="#2c3530" stroke-width="2"/><circle cx="50" cy="226" r="11" fill="#232b25"/><text x="50" y="230.5" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#eef3ea">В</text><text x="72" y="231" font-family="Nunito,sans-serif" font-weight="700" font-size="14" fill="#eef3ea">вомбат</text></g>
-      </svg>`;
 
 /* ---------- local quizzes (no database: stored in this browser, exported as files) ---------- */
 const QUIZZES_KEY = 'vr-quizzes', ACTIVE_KEY = 'vr-active';
@@ -688,11 +679,12 @@ function editorList(){
 
 // Full-screen guide: create questions in the user's own AI chat, no key needed.
 function aiGuide(){
+  const typedName = ($('#newName')?.value || '').trim().slice(0, 120);  // назва з поля «Вручну» стає темою
   app.innerHTML = `<div class="screen enter">
     <div class="head"><span class="kicker">Без ключа</span><h1>Створити у своєму ШІ-чаті</h1></div>
     <div class="card">
       <h2>Крок 1. Введіть тему</h2>
-      <input id="gTheme" maxlength="120" placeholder="Тема, наприклад «цифрова безпека, 5 клас»">
+      <input id="gTheme" maxlength="120" autocomplete="off" value="${esc(typedName)}" placeholder="Тема, наприклад «цифрова безпека, 5 клас»">
       <h2>Крок 2. Скопіюйте промпт</h2>
       <textarea id="gPrompt" readonly placeholder="Промпт з'явиться після введення теми"></textarea>
       <button class="btn accent block" id="gCopy" disabled>Скопіювати промпт</button>
@@ -715,6 +707,7 @@ function aiGuide(){
     $('#gCopy').disabled = !theme;
   };
   $('#gTheme').oninput = refresh;
+  refresh();  // промпт одразу готовий, якщо назву вже введено
   $('#gCopy').onclick = async () => {
     const box = $('#gPrompt');
     try { await navigator.clipboard.writeText(box.value); toast('Промпт скопійовано', true); }
@@ -846,7 +839,6 @@ function home(){
   const saved = JSON.parse(store.get('ts-session') || 'null');
   app.innerHTML = `
     <div class="screen enter">
-      <div class="hero"><div class="head"><h1>Варіанти</h1><p class="lead">Вечірня гра: вигадуй правдоподібні відповіді й знаходь справжню серед них.</p></div>${HERO_ART}</div>
       ${saved ? `<button class="btn ghost block" id="resume">Повернутися в кімнату ${esc(saved.code)}</button>` : ''}
       <div class="card">
         <input id="code" class="code-input" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" aria-label="Код кімнати">
@@ -864,6 +856,8 @@ function home(){
   if (saved) $('#resume').onclick = e => act(e.currentTarget, () => resume(saved));
   $('#editorBtn').onclick = () => editorList();
 }
+
+document.getElementById('logoHome').addEventListener('click', e => { e.preventDefault(); home(); });
 
 async function findRoom(code){
   const { data, error } = await sb.rpc('ts_find_room', { p_code: code });
