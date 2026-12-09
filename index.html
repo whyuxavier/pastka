@@ -350,7 +350,7 @@ dialog.panel{background-color:#111412}
       </button>
     </div>
     <section>
-      <p>Вечірня гра: вигадуй правдоподібні відповіді та шукай справжню серед них. Питання можна створювати самому.</p>
+      <p>Щоб почати грати, натисніть «Створити кімнату» і дайте код іншим учасникам. Вони вводять його в полі «Приєднатися» зі своїх телефонів.</p>
     </section>
     <section>
       <h3>Налаштування</h3>
@@ -359,8 +359,8 @@ dialog.panel{background-color:#111412}
         <button class="switch" id="soundToggle" role="switch" aria-labelledby="soundLabel" aria-checked="true"></button>
       </div>
     </section>
-    <section>
-      <h3>Правила</h3>
+    <details class="controls">
+      <summary>Правила</summary>
       <ol>
         <li>Ведучий створює кімнату й показує код. Гравці входять зі своїх телефонів.</li>
         <li>На екрані з’являється факт із пропуском. Кожен <b>вигадує</b> свою відповідь.</li>
@@ -372,7 +372,7 @@ dialog.panel{background-color:#111412}
         <div>Хтось повірив твоїй вигадці <b style="color:var(--orange-d)">+1</b></div>
         <div>Обрав варіант ведучого <b style="color:var(--red)">−1</b></div>
       </div>
-    </section>
+    </details>
     <details class="controls">
       <summary>Керування</summary>
       <p>Щоб почати, натисніть «Створити кімнату» і дайте код іншим учасникам. Вони вводять його в полі «Приєднатися» зі своїх телефонів.</p>
