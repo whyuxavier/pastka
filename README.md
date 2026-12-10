@@ -17,9 +17,15 @@
 Питання: ...
 ```
 
+Англійською мітки такі: `Question`, `Truth`, `Trap`, `Personal: yes`, `Source`.
+
 Питання відокремлюються порожнім рядком. Той самий текст можна імпортувати або експортувати у форматі `.json`.
 
 ## Запуск
 
 Це один файл `index.html` без збірки. Його можна відкрити в браузері або опублікувати через GitHub Pages.
 Гра між пристроями працює через Supabase (безкоштовний тариф).
+
+## English
+
+The game has a full English interface: open the menu and switch **UA / EN** (the choice is saved), or use the link `?lang=en`. Quiz files can use the labels `Question`, `Truth`, `Trap`, `Personal: yes`, `Source`.

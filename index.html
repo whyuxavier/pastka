@@ -324,6 +324,10 @@ dialog.panel{background-color:#111412}
 .choices .choice:nth-child(4n+2) .letter{background-color:#5fd3c4;color:#0e120d}
 .choices .choice:nth-child(4n+3) .letter{background-color:#b8f838;color:#0e120d}
 .choices .choice:nth-child(4n+4) .letter{background-color:#f0489a;color:#0e120d}
+/* Language switch */
+.seg{display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--field);flex:none}
+.seg button{min-width:48px;height:32px;padding:0 10px;border-radius:99px;background:transparent;color:var(--muted);font-weight:900;font-size:13px;letter-spacing:.05em}
+.seg button[aria-pressed=true]{background:var(--pink);color:#0e120d}
 </style>
 </head>
 <body>
@@ -345,52 +349,8 @@ dialog.panel{background-color:#111412}
 
 <main id="app" aria-live="polite"></main>
 
-<dialog class="panel" id="panel" aria-label="Меню">
-  <div class="panel-inner">
-    <div class="panel-head">
-      <h2>Варіанти</h2>
-      <button class="icon-btn" id="closePanel" aria-label="Закрити">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <section>
-      <p>Щоб почати грати, натисніть «Створити кімнату» і дайте код іншим учасникам. Вони вводять його в полі «Приєднатися» зі своїх телефонів.</p>
-    </section>
-    <details class="controls">
-      <summary>Правила</summary>
-      <ol>
-        <li>Ведучий створює кімнату й показує код. Гравці входять зі своїх телефонів.</li>
-        <li>На екрані з’являється факт із пропуском. Кожен <b>вигадує</b> свою відповідь.</li>
-        <li>Усі варіанти перемішуються. Гравці <b>голосують</b> за той, що здається правдою.</li>
-        <li>Ведучий розкриває правду й нараховує бали.</li>
-      </ol>
-      <div class="scoring">
-        <div>Вгадав правду <b style="color:var(--mint-d)">+2</b></div>
-        <div>Хтось повірив твоїй вигадці <b style="color:var(--orange-d)">+1</b></div>
-        <div>Обрав варіант ведучого <b style="color:var(--red)">−1</b></div>
-      </div>
-    </details>
-    <details class="controls">
-      <summary>Керування</summary>
-      <p>Усе керується дотиком або мишею. На комп’ютері можна натиснути <b>Enter</b>, щоб надіслати відповідь чи код.</p>
-    </details>
-    <div class="panel-links">
-      <p class="inspired">«Варіанти» — це комедійно-інтелектуальне шоу на YouTube-каналі <a href="https://www.youtube.com/@tochkazboru/videos" target="_blank" rel="noopener">Точка Збору</a>, у якому учасники вгадують правду серед варіантів відповіді або намагаються переконати інших повірити у свою вигадку.</p>
-    <a class="gh" href="https://youtube.com/@tochkazboru" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="#ff0033"/><path d="M10 9l5.2 3L10 15z" fill="#fff"/></svg>Точка збору</a>
-    <a class="gh" href="https://github.com/whyuxavier/tochka-svyatkuvannya" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
-      GitHub
-      <svg class="star" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95L12 2.5Z"/></svg>
-    </a>
-    </div>
-    <section>
-      <h3>Налаштування</h3>
-      <div class="setting">
-        <span id="soundLabel">Звук</span>
-        <button class="switch" id="soundToggle" role="switch" aria-labelledby="soundLabel" aria-checked="true"></button>
-      </div>
-    </section>
-  </div>
+<dialog class="panel" id="panel">
+  <div class="panel-inner" id="panelInner"></div>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
@@ -399,7 +359,7 @@ dialog.panel{background-color:#111412}
 const SUPABASE_URL = 'https://tgeafyyjiguzvyfcaqdl.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_42ttXYzTtHoj624QWL8iKQ_KrQ9XaM9';
 
-const TEMPLATE_QUESTIONS = [
+const TEMPLATE_UK = [
   // same: гравець може написати правду чи пастку ведучого — його відповідь стане окремою карткою-двійником
   {q:'Національна тварина Шотландії — ___.', a:'єдиноріг', d:'благородний олень'},
   {q:'Вомбати какають ___.', a:'кубиками', d:'раз на тиждень'},
@@ -414,6 +374,21 @@ const TEMPLATE_QUESTIONS = [
   {q:'З точки зору ботаніки банани — це ___.', a:'ягоди', d:'горіхи'},
   {q:'У восьминога ___ серця.', a:'три', d:'два'}
 ];
+const TEMPLATE_EN = [
+  {q:'The national animal of Scotland is the ___.', a:'unicorn', d:'red deer'},
+  {q:'Wombats poop ___.', a:'in cubes', d:'once a week'},
+  {q:'In Japan, "oshiya" are workers who ___.', a:'push passengers into subway cars', d:'wake up passengers at the last stop'},
+  {q:'In English, a group of crows is called a ___.', a:'murder', d:'parliament'},
+  {q:'Honey found in ancient Egyptian tombs, thousands of years later, ___.', a:'was still edible', d:'had turned into amber'},
+  {q:'In summer, the Eiffel Tower ___.', a:'grows about 15 cm taller', d:'leans slightly to the south'},
+  {q:'The shortest war in history (Britain vs Zanzibar, 1896) lasted ___.', a:'less than an hour, about 38 minutes', d:'exactly one day'},
+  {q:'The first alarm clock, made by Levi Hutchins in 1787, ___.', a:'could only ring at 4 a.m.', d:'woke you with a blank gunshot'},
+  {q:'Flamingos are pink because ___.', a:'they eat shrimp and algae with pink pigments', d:'sunlight reflects off the salty water'},
+  {q:'When sea otters sleep, they ___.', a:'hold paws so they don\'t drift apart', d:'bury themselves in wet sand'},
+  {q:'Botanically speaking, bananas are ___.', a:'berries', d:'nuts'},
+  {q:'An octopus has ___ hearts.', a:'three', d:'two'}
+];
+const template = () => LANG === 'en' ? TEMPLATE_EN : TEMPLATE_UK;
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -421,20 +396,31 @@ const app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s || '').trim().toLowerCase().replace(/[.!?,;:«»"'’]/g, '').replace(/\s+/g, ' ');
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const LETTERS = 'АБВГДЕЄЖЗИІКЛМНОП';
+const letters = () => LANG === 'en' ? 'ABCDEFGHIJKLMNOP' : 'АБВГДЕЄЖЗИІКЛМНОП';
 // Host-only data: full quiz (answers, traps) and the secret cards of the current round. Never sent to players.
-const hostQuiz = () => { try { return JSON.parse(store.get('ts-quiz-' + room?.code) || 'null') || TEMPLATE_QUESTIONS; } catch { return TEMPLATE_QUESTIONS; } };
+const hostQuiz = () => { try { return JSON.parse(store.get('ts-quiz-' + room?.code) || 'null') || template(); } catch { return template(); } };
 const getSecret = () => { try { return JSON.parse(store.get('ts-secret-' + room?.code) || 'null'); } catch { return null; } };
 const saveSecret = v => store.set('ts-secret-' + room?.code, JSON.stringify(v));
-const totalRounds = () => state?.total || TEMPLATE_QUESTIONS.length;
+const totalRounds = () => state?.total || template().length;
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v){ try { localStorage.setItem(k, v); } catch {} },
   del(k){ try { localStorage.removeItem(k); } catch {} }
 };
+
+/* ---------- language ---------- */
+const LANG_KEY = 'vr-lang';
+let LANG = (() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'en' || q === 'uk') { store.set(LANG_KEY, q); return q; }
+  return store.get(LANG_KEY) === 'en' ? 'en' : 'uk';
+})();
+const L = (uk, en) => LANG === 'en' ? en : uk;
+const qCount = n => LANG === 'en' ? `${n} ${n === 1 ? 'question' : 'questions'}`
+  : `${n} ${(n % 10 >= 1 && n % 10 <= 4 && (n % 100 < 11 || n % 100 > 14)) ? 'питання' : 'питань'}`;
 const uuid = () => crypto.randomUUID();
 async function sha256(v){ const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
-const pts = n => { const a = Math.abs(n) % 100, b = a % 10; return (a > 10 && a < 20) || b === 0 || b > 4 ? 'балів' : b === 1 ? 'бал' : 'бали'; };
+const pts = n => { if (LANG === 'en') return Math.abs(n) === 1 ? 'point' : 'points'; const a = Math.abs(n) % 100, b = a % 10; return (a > 10 && a < 20) || b === 0 || b > 4 ? 'балів' : b === 1 ? 'бал' : 'бали'; };
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 
 let toastTimer;
@@ -442,7 +428,8 @@ function toast(msg, ok = false){
   const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (ok ? ' ok' : '');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = 'toast', 3200);
 }
-function setStatus(text, on){ const s = $('#status'); s.classList.toggle('on', !!on); s.querySelector('span').textContent = text; }
+let statusArgs = null;
+function setStatus(text, on){ statusArgs = [text, on]; const s = $('#status'); s.classList.toggle('on', !!on); s.querySelector('span').textContent = typeof text === 'function' ? text() : text; }
 
 /* ---------- sound ---------- */
 let soundOn = store.get('ts-sound') !== 'off', actx;
@@ -485,15 +472,103 @@ const sfx = {
     } catch {}
   }
 };
-function syncSoundUI(){ $('#soundToggle').setAttribute('aria-checked', soundOn); }
-$('#soundToggle').onclick = () => { soundOn = !soundOn; store.set('ts-sound', soundOn ? 'on' : 'off'); syncSoundUI(); sfx.tap(); };
-syncSoundUI();
+function syncSoundUI(){ $('#soundToggle')?.setAttribute('aria-checked', soundOn); }
 
 /* ---------- panel ---------- */
 const panel = $('#panel');
+const ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const ICON_YT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="#ff0033"/><path d="M10 9l5.2 3L10 15z" fill="#fff"/></svg>';
+const ICON_GH = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>';
+const ICON_STAR = '<svg class="star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.5 2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95L12 2.5Z"/></svg>';
+
+function renderPanel(){
+  const open = [...panel.querySelectorAll('details')].map(d => d.open);
+  $('#panelInner').innerHTML = `
+    <div class="panel-head">
+      <h2>${L('Варіанти', 'Variants')}</h2>
+      <button class="icon-btn" id="closePanel" aria-label="${L('Закрити', 'Close')}">${ICON_CLOSE}</button>
+    </div>
+    <section>
+      <p>${L('Щоб почати грати, натисніть «Створити кімнату» і дайте код іншим учасникам. Вони вводять його в полі «Приєднатися» зі своїх телефонів.',
+        'To start, tap “Create room” and share the code with the other players. They enter it in the “Join” field on their phones.')}</p>
+    </section>
+    <details class="controls">
+      <summary>${L('Правила', 'Rules')}</summary>
+      <ol>${L(`
+        <li>Ведучий створює кімнату й показує код. Гравці входять зі своїх телефонів.</li>
+        <li>На екрані з’являється факт із пропуском. Кожен <b>вигадує</b> свою відповідь.</li>
+        <li>Усі варіанти перемішуються. Гравці <b>голосують</b> за той, що здається правдою.</li>
+        <li>Ведучий розкриває правду й нараховує бали.</li>`, `
+        <li>The host creates a room and shows the code. Players join from their phones.</li>
+        <li>A fact with a blank appears on screen. Everyone <b>makes up</b> their own answer.</li>
+        <li>All the options are shuffled. Players <b>vote</b> for the one that seems true.</li>
+        <li>The host reveals the truth and awards points.</li>`)}
+      </ol>
+      <div class="scoring">
+        <div>${L('Вгадав правду', 'Guessed the truth')} <b style="color:var(--mint-d)">+2</b></div>
+        <div>${L('Хтось повірив твоїй вигадці', 'Someone fell for your fake')} <b style="color:var(--orange-d)">+1</b></div>
+        <div>${L('Обрав варіант ведучого', 'Picked the host’s trap')} <b style="color:var(--red)">−1</b></div>
+      </div>
+    </details>
+    <details class="controls">
+      <summary>${L('Керування', 'Controls')}</summary>
+      <p>${L('Усе керується дотиком або мишею. На комп’ютері можна натиснути <b>Enter</b>, щоб надіслати відповідь чи код.',
+        'Everything works with touch or a mouse. On a computer, press <b>Enter</b> to send an answer or a code.')}</p>
+    </details>
+    <div class="panel-links">
+      <p class="inspired">${L('«Варіанти» — це комедійно-інтелектуальне шоу на YouTube-каналі <a href="https://www.youtube.com/@tochkazboru/videos" target="_blank" rel="noopener">Точка Збору</a>, у якому учасники вгадують правду серед варіантів відповіді або намагаються переконати інших повірити у свою вигадку.',
+        'Inspired by “Варіанти” (Variants), a comedy quiz show on the Ukrainian YouTube channel <a href="https://www.youtube.com/@tochkazboru/videos" target="_blank" rel="noopener">Tochka Zboru</a>, where contestants spot the truth among the options or try to make others believe their own made-up answer.')}</p>
+      <a class="gh" href="https://youtube.com/@tochkazboru" target="_blank" rel="noopener">${ICON_YT}${L('Точка збору', 'Tochka Zboru')}</a>
+      <a class="gh" href="https://github.com/whyuxavier/varianty" target="_blank" rel="noopener">${ICON_GH}GitHub${ICON_STAR}</a>
+    </div>
+    <section>
+      <h3>${L('Налаштування', 'Settings')}</h3>
+      <div class="setting">
+        <span id="langLabel">${L('Мова', 'Language')}</span>
+        <div class="seg" role="group" aria-labelledby="langLabel">
+          <button data-lang="uk" aria-pressed="${LANG === 'uk'}" lang="uk">UA</button>
+          <button data-lang="en" aria-pressed="${LANG === 'en'}" lang="en">EN</button>
+        </div>
+      </div>
+      <div class="setting">
+        <span id="soundLabel">${L('Звук', 'Sound')}</span>
+        <button class="switch" id="soundToggle" role="switch" aria-labelledby="soundLabel" aria-checked="true"></button>
+      </div>
+    </section>`;
+  panel.querySelectorAll('details').forEach((d, i) => d.open = !!open[i]);
+  $('#closePanel').onclick = () => panel.close();
+  $('#soundToggle').onclick = () => { soundOn = !soundOn; store.set('ts-sound', soundOn ? 'on' : 'off'); syncSoundUI(); sfx.tap(); };
+  panel.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+  syncSoundUI();
+}
+
+function applyStatic(){
+  document.documentElement.lang = LANG;
+  document.title = L('Варіанти', 'Variants');
+  const logo = $('#logoHome');
+  logo.textContent = L('Варіанти', 'Variants');
+  logo.setAttribute('aria-label', L('На головну', 'Home'));
+  $('#menuBtn').setAttribute('aria-label', L('Меню', 'Menu'));
+  panel.setAttribute('aria-label', L('Меню', 'Menu'));
+  if (statusArgs) setStatus(...statusArgs); else $('#status span').textContent = L('Підключення…', 'Connecting…');
+  renderPanel();
+}
+
+// Switching language re-draws the current screen; typed text in the editor is kept.
+let view = null;
+function setLang(l){
+  if (l === LANG) return;
+  if (view === renderEditor && ed) syncDraft();
+  const theme = view === aiGuide ? $('#gTheme')?.value : undefined;
+  LANG = l; store.set(LANG_KEY, l);
+  applyStatic();
+  if (panel.open) panel.querySelector(`[data-lang="${l}"]`)?.focus();
+  if (view === aiGuide) aiGuide(theme); else view?.();
+}
+
 $('#menuBtn').onclick = () => panel.showModal();
-$('#closePanel').onclick = () => panel.close();
 panel.addEventListener('click', e => { if (e.target === panel) panel.close(); });
+applyStatic();
 
 /* ---------- state ---------- */
 let sb, room = null, role = '', meId = null, channel = null;
@@ -508,7 +583,7 @@ const playerKey = code => { const k = 'ts-player-id-' + code; let v = store.get(
 async function act(btn, fn){
   if (btn) { if (btn.disabled) return; btn.disabled = true; }
   try { await fn(); }
-  catch (e) { console.error(e); toast(e?.message || 'Щось пішло не так. Спробуй ще раз.'); }
+  catch (e) { console.error(e); toast(e?.message || L('Щось пішло не так. Спробуй ще раз.', 'Something went wrong. Please try again.')); }
   finally { if (btn && btn.isConnected) btn.disabled = false; }
 }
 
@@ -525,14 +600,15 @@ function activeQuiz(){
 const cleanQ = x => ({ q: String(x.q ?? '').trim(), a: String(x.a ?? '').trim(), d: String(x.d ?? '').trim(), same: !!x.same, source: String(x.source ?? '').trim() });
 const emptyQ = () => cleanQ({});
 
+const FIELD_EN = { question: 'питання', truth: 'правда', trap: 'пастка', personal: 'особисте', source: 'джерело' };
 function parseText(text){
   // Fields are found by their labels, so both line-by-line and one-line input work.
   const src = String(text);
-  const marks = [...src.matchAll(/(питання|правда|пастка|особисте|джерело)\s*[:\-–]\s*/gi)];
+  const marks = [...src.matchAll(/(?<!\p{L})(питання|правда|пастка|особисте|джерело|question|truth|trap|personal|source)\s*[:\-–]\s*/giu)];
   const items = []; let cur = null;
   const flush = () => { if (cur && (cur.q || cur.a || cur.d)) items.push(cleanQ(cur)); cur = null; };
   marks.forEach((m, i) => {
-    const key = m[1].toLowerCase();
+    const key = FIELD_EN[m[1].toLowerCase()] || m[1].toLowerCase();
     const stop = i + 1 < marks.length ? marks[i + 1].index : src.length;
     const val = src.slice(m.index + m[0].length, stop).replace(/\s+/g, ' ').trim();
     if (key === 'питання'){ flush(); cur = emptyQ(); cur.q = val; return; }
@@ -552,26 +628,26 @@ function parseAny(text){
   if (t.startsWith('[') || t.startsWith('{')){
     const data = JSON.parse(t);
     const arr = Array.isArray(data) ? data : data.questions;
-    if (!Array.isArray(arr)) throw new Error('У JSON немає списку questions.');
+    if (!Array.isArray(arr)) throw new Error(L('У JSON немає списку questions.', 'The JSON has no questions list.'));
     return { items: arr.map(cleanQ), name: Array.isArray(data) ? '' : (data.name || '') };
   }
   return { items: parseText(t), name: '' };
 }
 
 const toTxt = list => list.map(x => [
-  `Питання: ${x.q}`, `Правда: ${x.a}`, x.d ? `Пастка: ${x.d}` : null,
-  x.same ? 'Особисте: так' : null, x.source ? `Джерело: ${x.source}` : null
+  `${L('Питання', 'Question')}: ${x.q}`, `${L('Правда', 'Truth')}: ${x.a}`, x.d ? `${L('Пастка', 'Trap')}: ${x.d}` : null,
+  x.same ? L('Особисте: так', 'Personal: yes') : null, x.source ? `${L('Джерело', 'Source')}: ${x.source}` : null
 ].filter(Boolean).join('\n')).join('\n\n') + '\n';
 
 function checkQuiz(list){
   const warns = [];
   list.forEach((x, i) => {
     const n = i + 1;
-    if (!x.q) warns.push(`${n}: порожнє питання`);
-    else if (!x.q.includes('___')) warns.push(`${n}: немає пропуску ___`);
-    if (!x.a) warns.push(`${n}: немає правди`);
-    if (!x.d) warns.push(`${n}: немає пастки`);
-    if (x.a && x.d && !x.same && norm(x.a) === norm(x.d)) warns.push(`${n}: пастка збігається з правдою`);
+    if (!x.q) warns.push(`${n}: ${L('порожнє питання', 'empty question')}`);
+    else if (!x.q.includes('___')) warns.push(`${n}: ${L('немає пропуску ___', 'no blank ___')}`);
+    if (!x.a) warns.push(`${n}: ${L('немає правди', 'no truth')}`);
+    if (!x.d) warns.push(`${n}: ${L('немає пастки', 'no trap')}`);
+    if (x.a && x.d && !x.same && norm(x.a) === norm(x.d)) warns.push(`${n}: ${L('пастка збігається з правдою', 'the trap matches the truth')}`);
   });
   return warns;
 }
@@ -586,7 +662,16 @@ const safeName = s => (s.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'quiz');
 
 let ed = null; // draft being edited: { id, name, questions }
 
-const promptFor = theme => `Склади 10 питань для вікторини-гри.
+const promptFor = theme => LANG === 'en' ? `Write 10 questions for a quiz game.
+Topic: ${theme}
+
+Format for each question (no numbering or comments):
+Question: a sentence where the answer is replaced with three underscores ___
+Truth: the correct answer, 1–5 words
+Trap: a plausible but wrong answer of a similar type and length
+Source: a name or link where the fact can be checked
+
+Separate questions with a blank line. The facts must be verifiable. Write everything in English.` : `Склади 10 питань для вікторини-гри.
 Тема: ${theme}
 
 Формат кожного питання (без нумерації й коментарів):
@@ -603,7 +688,7 @@ const saveAi = v => store.set(AI_KEY, JSON.stringify(v));
 
 async function callAi(prompt){
   const { provider, key, model } = aiSettings();
-  if (!key) throw new Error('Спочатку вставте ключ у розділі «Генерація через ШІ».');
+  if (!key) throw new Error(L('Спочатку вставте ключ у розділі «Генерація через ШІ».', 'First paste your key in the “Generate with AI” section.'));
   const m = model || AI_DEFAULT_MODEL[provider];
   const url = provider === 'gemini'
     ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`
@@ -616,109 +701,110 @@ async function callAi(prompt){
     : { model: m, messages: [{ role: 'user', content: prompt }] };
   const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error?.message || `Сервіс відповів помилкою ${res.status}.`);
+  if (!res.ok) throw new Error(data.error?.message || L(`Сервіс відповів помилкою ${res.status}.`, `The service returned error ${res.status}.`));
   const text = provider === 'gemini'
     ? data.candidates?.[0]?.content?.parts?.map(p => p.text).join('')
     : data.choices?.[0]?.message?.content;
-  if (!text) throw new Error('ШІ не повернув текст. Спробуйте ще раз.');
+  if (!text) throw new Error(L('ШІ не повернув текст. Спробуйте ще раз.', 'The AI returned no text. Please try again.'));
   return text;
 }
 
 async function generateWithAi(){
   const theme = $('#aiTheme').value.trim();
-  if (!theme) { $('#aiTheme').focus(); toast('Введіть тему'); return; }
-  const btn = $('#genAi'); btn.disabled = true; btn.textContent = 'Генерую…';
+  if (!theme) { $('#aiTheme').focus(); toast(L('Введіть тему', 'Enter a topic')); return; }
+  const btn = $('#genAi'); btn.disabled = true; btn.textContent = L('Генерую…', 'Generating…');
   try {
     const { items } = parseAny(await callAi(promptFor(theme)));
-    if (!items.length) throw new Error('Не вдалося розібрати відповідь ШІ. Спробуйте ще раз.');
+    if (!items.length) throw new Error(L('Не вдалося розібрати відповідь ШІ. Спробуйте ще раз.', 'Could not parse the AI reply. Please try again.'));
     openDraft(null, theme, items);
   } catch (e) {
     toast(e.message);
-    btn.disabled = false; btn.textContent = 'Згенерувати';
+    btn.disabled = false; btn.textContent = L('Згенерувати', 'Generate');
   }
 }
 
 function editorList(){
-  ed = null;
+  ed = null; view = editorList;
   const ai = aiSettings();
   app.innerHTML = `<div class="screen enter">
-    <div class="head"><span class="kicker">Конструктор</span><h1>Створити вікторину</h1></div>
+    <div class="head"><span class="kicker">${L('Конструктор', 'Builder')}</span><h1>${L('Створити вікторину', 'Create a quiz')}</h1></div>
 
     <div class="card">
-      <h2>Генерація через ШІ</h2>
-      <p class="lead">Потрібен ключ власного сервісу. ${ai.key ? 'Ключ збережено на цьому пристрої (…' + esc(ai.key.slice(-4)) + ').' : 'Ключ ще не збережено.'}</p>
-      <input id="aiTheme" maxlength="120" placeholder="Тема, наприклад «цифрова безпека, 5 клас»">
-      <button class="btn primary block" id="genAi">Згенерувати</button>
+      <h2>${L('Генерація через ШІ', 'Generate with AI')}</h2>
+      <p class="lead">${L('Потрібен ключ власного сервісу.', 'You need your own API key.')} ${ai.key ? L('Ключ збережено на цьому пристрої', 'Key saved on this device') + ' (…' + esc(ai.key.slice(-4)) + ').' : L('Ключ ще не збережено.', 'No key saved yet.')}</p>
+      <input id="aiTheme" maxlength="120" placeholder="${L('Тема, наприклад «цифрова безпека, 5 клас»', 'Topic, e.g. “online safety, grade 5”')}">
+      <button class="btn primary block" id="genAi">${L('Згенерувати', 'Generate')}</button>
       <details class="howto">
-        <summary>Налаштування ключа</summary>
-        <label class="lbl" for="aiProvider">Сервіс</label>
+        <summary>${L('Налаштування ключа', 'Key settings')}</summary>
+        <label class="lbl" for="aiProvider">${L('Сервіс', 'Service')}</label>
         <select id="aiProvider"><option value="gemini">Google Gemini</option><option value="groq">Groq</option></select>
-        <label class="lbl" for="aiKey">Ключ API</label>
-        <input type="password" id="aiKey" autocomplete="off" placeholder="Вставте ключ">
-        <label class="lbl" for="aiModel">Модель (необов'язково, порожнє — стандартна)</label>
-        <input type="text" id="aiModel" autocomplete="off" placeholder="наприклад gemini-flash-latest">
-        <button class="btn primary block" id="saveAi">Зберегти ключ</button>
-        <button class="btn ghost block" id="clearAi">Видалити ключ з цього пристрою</button>
-        <p><b>Gemini:</b> відкрийте aistudio.google.com, увійдіть через Google, натисніть Create API key і скопіюйте ключ.</p>
-        <p><b>Groq:</b> відкрийте console.groq.com, зареєструйтеся, у розділі API Keys натисніть Create API Key і скопіюйте ключ.</p>
-        <p>Ключ зберігається лише в цьому браузері, на кожному пристрої його треба вставити окремо. Не надсилайте його в чатах і не публікуйте.</p>
+        <label class="lbl" for="aiKey">${L('Ключ API', 'API key')}</label>
+        <input type="password" id="aiKey" autocomplete="off" placeholder="${L('Вставте ключ', 'Paste your key')}">
+        <label class="lbl" for="aiModel">${L("Модель (необов'язково, порожнє — стандартна)", 'Model (optional, empty = default)')}</label>
+        <input type="text" id="aiModel" autocomplete="off" placeholder="${L('наприклад', 'e.g.')} gemini-flash-latest">
+        <button class="btn primary block" id="saveAi">${L('Зберегти ключ', 'Save key')}</button>
+        <button class="btn ghost block" id="clearAi">${L('Видалити ключ з цього пристрою', 'Remove key from this device')}</button>
+        <p><b>Gemini:</b> ${L('відкрийте aistudio.google.com, увійдіть через Google, натисніть Create API key і скопіюйте ключ.', 'open aistudio.google.com, sign in with Google, click Create API key and copy the key.')}</p>
+        <p><b>Groq:</b> ${L('відкрийте console.groq.com, зареєструйтеся, у розділі API Keys натисніть Create API Key і скопіюйте ключ.', 'open console.groq.com, sign up, open API Keys, click Create API Key and copy the key.')}</p>
+        <p>${L('Ключ зберігається лише в цьому браузері, на кожному пристрої його треба вставити окремо. Не надсилайте його в чатах і не публікуйте.', 'The key is stored only in this browser, so paste it separately on each device. Never send it in chats or publish it.')}</p>
       </details>
     </div>
 
     <div class="card">
-      <h2>Вручну</h2>
-      <input id="newName" maxlength="60" placeholder="Назва вікторини, наприклад «Цифрова безпека, 5 клас»">
-      <button class="btn primary block" data-act="new">Створити вручну</button>
-      <button class="btn ghost block" id="openGuide">Створити у своєму ШІ-чаті без ключа</button>
+      <h2>${L('Вручну', 'Manually')}</h2>
+      <input id="newName" maxlength="60" placeholder="${L('Назва вікторини, наприклад «Цифрова безпека, 5 клас»', 'Quiz name, e.g. “Online safety, grade 5”')}">
+      <button class="btn primary block" data-act="new">${L('Створити вручну', 'Create manually')}</button>
+      <button class="btn ghost block" id="openGuide">${L('Створити у своєму ШІ-чаті без ключа', 'Create in your own AI chat, no key')}</button>
     </div>
     ${getQuizzes().length ? `<div class="card">
-      <h2>Мої вікторини</h2>
-      ${getQuizzes().map(z => `<div class="row between"><span>${esc(z.name)} · ${z.questions.length} питань</span></div>
+      <h2>${L('Мої вікторини', 'My quizzes')}</h2>
+      ${getQuizzes().map(z => `<div class="row between"><span>${esc(z.name)} · ${qCount(z.questions.length)}</span></div>
         <div class="row">
-          <button class="btn sm ghost" data-act="edit" data-id="${esc(z.id)}">Редагувати</button>
-          <button class="btn sm ghost" data-act="del" data-id="${esc(z.id)}">Видалити</button>
+          <button class="btn sm ghost" data-act="edit" data-id="${esc(z.id)}">${L('Редагувати', 'Edit')}</button>
+          <button class="btn sm ghost" data-act="del" data-id="${esc(z.id)}">${L('Видалити', 'Delete')}</button>
         </div>`).join('')}
     </div>` : ''}
-    <button class="btn ghost block" id="backHome">На головну</button>
+    <button class="btn ghost block" id="backHome">${L('На головну', 'Home')}</button>
   </div>`;
 
   $('#aiProvider').value = ai.provider; $('#aiModel').value = ai.model || '';
   $('#saveAi').onclick = () => {
     const prev = aiSettings(), key = $('#aiKey').value.trim() || prev.key;
-    if (!key) { $('#aiKey').focus(); toast('Вставте ключ'); return; }
+    if (!key) { $('#aiKey').focus(); toast(L('Вставте ключ', 'Paste your key')); return; }
     saveAi({ provider: $('#aiProvider').value, model: $('#aiModel').value.trim(), key });
-    toast('Ключ збережено', true); editorList();
+    toast(L('Ключ збережено', 'Key saved'), true); editorList();
   };
-  $('#clearAi').onclick = () => { store.del(AI_KEY); toast('Ключ видалено з цього пристрою', true); editorList(); };
+  $('#clearAi').onclick = () => { store.del(AI_KEY); toast(L('Ключ видалено з цього пристрою', 'Key removed from this device'), true); editorList(); };
   $('#genAi').onclick = generateWithAi;
-  $('#openGuide').onclick = aiGuide;
-  $('#backHome').onclick = home;
+  $('#openGuide').onclick = () => aiGuide();
+  $('#backHome').onclick = () => home();
   app.querySelectorAll('[data-act]').forEach(b => b.onclick = () => editorAction(b.dataset.act, b.dataset.id));
 }
 
 // Full-screen guide: create questions in the user's own AI chat, no key needed.
-function aiGuide(){
-  const typedName = ($('#newName')?.value || '').trim().slice(0, 120);  // назва з поля «Вручну» стає темою
+function aiGuide(prefill){
+  view = aiGuide;
+  const typedName = String(prefill ?? $('#newName')?.value ?? '').trim().slice(0, 120);  // назва з поля «Вручну» стає темою
   app.innerHTML = `<div class="screen enter">
-    <div class="head"><span class="kicker">Без ключа</span><h1>Створити у своєму ШІ-чаті</h1></div>
+    <div class="head"><span class="kicker">${L('Без ключа', 'No key needed')}</span><h1>${L('Створити у своєму ШІ-чаті', 'Create in your own AI chat')}</h1></div>
     <div class="card">
-      <h2>Крок 1. Введіть тему</h2>
-      <input id="gTheme" maxlength="120" autocomplete="off" value="${esc(typedName)}" placeholder="Тема, наприклад «цифрова безпека, 5 клас»">
-      <h2>Крок 2. Скопіюйте промпт</h2>
-      <textarea id="gPrompt" readonly placeholder="Промпт з'явиться після введення теми"></textarea>
-      <button class="btn accent block" id="gCopy" disabled>Скопіювати промпт</button>
+      <h2>${L('Крок 1. Введіть тему', 'Step 1. Enter a topic')}</h2>
+      <input id="gTheme" maxlength="120" autocomplete="off" value="${esc(typedName)}" placeholder="${L('Тема, наприклад «цифрова безпека, 5 клас»', 'Topic, e.g. “online safety, grade 5”')}">
+      <h2>${L('Крок 2. Скопіюйте промпт', 'Step 2. Copy the prompt')}</h2>
+      <textarea id="gPrompt" readonly placeholder="${L("Промпт з'явиться після введення теми", 'The prompt appears once you enter a topic')}"></textarea>
+      <button class="btn accent block" id="gCopy" disabled>${L('Скопіювати промпт', 'Copy prompt')}</button>
     </div>
     <div class="card">
-      <h2>Крок 3. Відкрийте свій ШІ-чат</h2>
-      <p class="lead">Підійде будь-який: ChatGPT, Gemini, Claude тощо. Вставте промпт, надішліть і скопіюйте відповідь ШІ.</p>
+      <h2>${L('Крок 3. Відкрийте свій ШІ-чат', 'Step 3. Open your AI chat')}</h2>
+      <p class="lead">${L('Підійде будь-який: ChatGPT, Gemini, Claude тощо. Вставте промпт, надішліть і скопіюйте відповідь ШІ.', 'Any one works: ChatGPT, Gemini, Claude and others. Paste the prompt, send it and copy the AI’s reply.')}</p>
     </div>
     <div class="card">
-      <h2>Крок 4. Вставте відповідь сюди</h2>
-      <textarea id="gAnswer" placeholder="Відповідь ШІ"></textarea>
-      <input id="gName" maxlength="60" placeholder="Назва вікторини (необов'язково)">
-      <button class="btn primary block" id="gParse">Створити питання</button>
+      <h2>${L('Крок 4. Вставте відповідь сюди', 'Step 4. Paste the reply here')}</h2>
+      <textarea id="gAnswer" placeholder="${L('Відповідь ШІ', 'AI reply')}"></textarea>
+      <input id="gName" maxlength="60" placeholder="${L("Назва вікторини (необов'язково)", 'Quiz name (optional)')}">
+      <button class="btn primary block" id="gParse">${L('Створити питання', 'Create questions')}</button>
     </div>
-    <button class="btn ghost block" id="gBack">Назад</button>
+    <button class="btn ghost block" id="gBack">${L('Назад', 'Back')}</button>
   </div>`;
   const refresh = () => {
     const theme = $('#gTheme').value.trim();
@@ -729,46 +815,46 @@ function aiGuide(){
   refresh();  // промпт одразу готовий, якщо назву вже введено
   $('#gCopy').onclick = async () => {
     const box = $('#gPrompt');
-    try { await navigator.clipboard.writeText(box.value); toast('Промпт скопійовано', true); }
-    catch { box.select(); toast('Виділіть текст і скопіюйте вручну'); }
+    try { await navigator.clipboard.writeText(box.value); toast(L('Промпт скопійовано', 'Prompt copied'), true); }
+    catch { box.select(); toast(L('Виділіть текст і скопіюйте вручну', 'Select the text and copy it manually')); }
   };
   $('#gParse').onclick = () => {
     try {
       const { items, name } = parseAny($('#gAnswer').value);
-      if (!items.length) { toast('Не знайшов питань. Перевірте відповідь ШІ.'); return; }
-      openDraft(null, $('#gName').value.trim() || name || $('#gTheme').value.trim() || 'Нова вікторина', items);
-    } catch (e) { toast('Не вдалося розібрати відповідь: ' + e.message); }
+      if (!items.length) { toast(L('Не знайшов питань. Перевірте відповідь ШІ.', 'No questions found. Check the AI reply.')); return; }
+      openDraft(null, $('#gName').value.trim() || name || $('#gTheme').value.trim() || L('Нова вікторина', 'New quiz'), items);
+    } catch (e) { toast(L('Не вдалося розібрати відповідь: ', 'Could not parse the reply: ') + e.message); }
   };
-  $('#gBack').onclick = editorList;
+  $('#gBack').onclick = () => editorList();
 }
 
 function editorAction(act, id){
   const find = i => getQuizzes().find(x => x.id === i);
-  if (act === 'activate'){ store.set(ACTIVE_KEY, id); toast('Активну вікторину змінено', true); return editorList(); }
+  if (act === 'activate'){ store.set(ACTIVE_KEY, id); toast(L('Активну вікторину змінено', 'Active quiz changed'), true); return editorList(); }
   if (act === 'del'){
-    if (!confirm('Видалити вікторину? Її можна відновити лише з експорту.')) return;
+    if (!confirm(L('Видалити вікторину? Її можна відновити лише з експорту.', 'Delete this quiz? It can only be restored from an export.'))) return;
     saveQuizzes(getQuizzes().filter(x => x.id !== id));
     if (activeId() === id) store.del(ACTIVE_KEY);
     return editorList();
   }
   if (act === 'edit'){ const z = find(id); if (z) openDraft(z.id, z.name, z.questions); return; }
-  if (act === 'copy'){ return openDraft(null, 'Копія шаблону', TEMPLATE_QUESTIONS); }
+  if (act === 'copy'){ return openDraft(null, L('Копія шаблону', 'Template copy'), template()); }
   if (act === 'export'){
-    const z = id === 'template' ? { name: 'Пробний шаблон', questions: TEMPLATE_QUESTIONS } : find(id);
+    const z = id === 'template' ? { name: L('Пробний шаблон', 'Sample quiz'), questions: template() } : find(id);
     if (z) download(safeName(z.name) + '.txt', toTxt(z.questions), 'text/plain;charset=utf-8');
     return;
   }
   if (act === 'new'){
     const name = $('#newName').value.trim();
-    if (!name) { $('#newName').focus(); toast('Введіть назву вікторини'); return; }
+    if (!name) { $('#newName').focus(); toast(L('Введіть назву вікторини', 'Enter a quiz name')); return; }
     return openDraft(null, name, []);
   }
   if (act === 'parse'){
     try {
       const { items, name } = parseAny($('#pasteText').value);
-      if (!items.length) { toast('Не знайшов жодного питання. Перевірте формат.'); return; }
-      openDraft(null, $('#newName').value.trim() || name || 'Нова вікторина', items);
-    } catch (e) { toast('Не вдалося розібрати текст: ' + e.message); }
+      if (!items.length) { toast(L('Не знайшов жодного питання. Перевірте формат.', 'No questions found. Check the format.')); return; }
+      openDraft(null, $('#newName').value.trim() || name || L('Нова вікторина', 'New quiz'), items);
+    } catch (e) { toast(L('Не вдалося розібрати текст: ', 'Could not parse the text: ') + e.message); }
   }
 }
 
@@ -776,9 +862,9 @@ async function importFile(file){
   if (!file) return;
   try {
     const { items, name } = parseAny(await file.text());
-    if (!items.length) throw new Error('у файлі немає питань');
+    if (!items.length) throw new Error(L('у файлі немає питань', 'the file has no questions'));
     openDraft(null, name || file.name.replace(/\.(txt|json)$/i, ''), items);
-  } catch (e) { toast('Не вдалося прочитати файл: ' + e.message); }
+  } catch (e) { toast(L('Не вдалося прочитати файл: ', 'Could not read the file: ') + e.message); }
 }
 
 function openDraft(id, name, questions){
@@ -799,29 +885,30 @@ function syncDraft(){
 }
 
 function renderEditor(){
+  view = renderEditor;
   const warns = checkQuiz(ed.questions);
   app.innerHTML = `<div class="screen enter">
-    <div class="head"><span class="kicker">${ed.id ? 'Редагування' : 'Нова вікторина'}</span><h1>Питань: ${ed.questions.length}</h1></div>
-    <div class="card"><label class="lbl" for="edName">Назва</label><input id="edName" maxlength="60" value="${esc(ed.name)}"></div>
+    <div class="head"><span class="kicker">${ed.id ? L('Редагування', 'Editing') : L('Нова вікторина', 'New quiz')}</span><h1>${L('Питань', 'Questions')}: ${ed.questions.length}</h1></div>
+    <div class="card"><label class="lbl" for="edName">${L('Назва', 'Name')}</label><input id="edName" maxlength="60" value="${esc(ed.name)}"></div>
     ${ed.questions.map((x, i) => `
       <div class="card ed-item" data-i="${i}">
-        <div class="row between"><b>${i + 1}</b><button class="btn sm ghost" data-del="${i}">Видалити</button></div>
-        <label class="lbl">Питання (пропуск — ___)</label>
+        <div class="row between"><b>${i + 1}</b><button class="btn sm ghost" data-del="${i}">${L('Видалити', 'Delete')}</button></div>
+        <label class="lbl">${L('Питання (пропуск — ___)', 'Question (blank = ___)')}</label>
         <textarea data-f="q">${esc(x.q)}</textarea>
-        <label class="lbl">Правда</label>
+        <label class="lbl">${L('Правда', 'Truth')}</label>
         <input type="text" data-f="a" value="${esc(x.a)}">
-        <label class="lbl">Пастка ведучого (необов'язково, мінус бал)</label>
+        <label class="lbl">${L("Пастка ведучого (необов'язково, мінус бал)", 'Host’s trap (costs a point if picked)')}</label>
         <input type="text" data-f="d" value="${esc(x.d)}">
-        <label class="chk"><input type="checkbox" data-f="same" ${x.same ? 'checked' : ''}> Особисте питання (кожен гравець пише про себе)</label>
+        <label class="chk"><input type="checkbox" data-f="same" ${x.same ? 'checked' : ''}> ${L('Особисте питання (кожен гравець пише про себе)', 'Personal question (each player writes about themselves)')}</label>
       </div>`).join('')}
     ${warns.length ? `<div class="warn">${warns.map(esc).join('<br>')}</div>` : ''}
-    <button class="btn ghost block" id="addQ">+ Додати питання</button>
-    <button class="btn primary block" id="saveQ">Зберегти</button>
+    <button class="btn ghost block" id="addQ">+ ${L('Додати питання', 'Add question')}</button>
+    <button class="btn primary block" id="saveQ">${L('Зберегти', 'Save')}</button>
     <div class="row">
-      <button class="btn ghost sm" id="expTxt">Експорт .txt</button>
-      <button class="btn ghost sm" id="expJson">Експорт .json</button>
+      <button class="btn ghost sm" id="expTxt">${L('Експорт', 'Export')} .txt</button>
+      <button class="btn ghost sm" id="expJson">${L('Експорт', 'Export')} .json</button>
     </div>
-    <button class="btn ghost block" id="edBack">До списку</button>
+    <button class="btn ghost block" id="edBack">${L('До списку', 'Back to list')}</button>
   </div>`;
   app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
     syncDraft(); ed.questions.splice(+b.dataset.del, 1);
@@ -837,35 +924,36 @@ function renderEditor(){
 
 function saveDraft(){
   ed.questions = ed.questions.filter(x => x.q || x.a || x.d);
-  if (!ed.questions.length) { toast('Додайте хоча б одне питання'); return; }
-  if (ed.questions.some(x => !x.q || !x.a || !x.d)) { toast('У кожного питання мають бути питання, правда і пастка'); renderEditor(); return; }
+  if (!ed.questions.length) { toast(L('Додайте хоча б одне питання', 'Add at least one question')); return; }
+  if (ed.questions.some(x => !x.q || !x.a || !x.d)) { toast(L('У кожного питання мають бути питання, правда і пастка', 'Every question needs a question, a truth and a trap')); renderEditor(); return; }
   const list = getQuizzes(), id = ed.id || uuid();
-  const item = { id, name: ed.name || 'Без назви', questions: ed.questions };
+  const item = { id, name: ed.name || L('Без назви', 'Untitled'), questions: ed.questions };
   const i = list.findIndex(x => x.id === id);
   if (i >= 0) list[i] = item; else list.push(item);
   saveQuizzes(list);
-  toast('Збережено', true);
+  toast(L('Збережено', 'Saved'), true);
   editorList();
 }
 
 /* ---------- home ---------- */
 function home(){
+  view = home;
   document.body.classList.remove('is-host'); $('#qrDialog')?.close();
   lastViewKey = ''; prevPhase = ''; clearTimeout(drumTimer); drumTimer = null;
   room = null; role = ''; meId = null;
   if (channel) { sb.removeChannel(channel); channel = null; }
-  setStatus('Онлайн', true);
+  setStatus(() => L('Онлайн', 'Online'), true);
   const saved = JSON.parse(store.get('ts-session') || 'null');
   app.innerHTML = `
     <div class="screen enter">
-      ${saved ? `<button class="btn ghost block" id="resume">Повернутися в кімнату ${esc(saved.code)}</button>` : ''}
+      ${saved ? `<button class="btn ghost block" id="resume">${L('Повернутися в кімнату', 'Back to room')} ${esc(saved.code)}</button>` : ''}
       <div class="card">
-        <input id="code" class="code-input" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" aria-label="Код кімнати">
-        <button class="btn accent block" id="join">Приєднатися</button>
+        <input id="code" class="code-input" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" aria-label="${L('Код кімнати', 'Room code')}">
+        <button class="btn accent block" id="join">${L('Приєднатися', 'Join')}</button>
       </div>
-      <div class="divider">або</div>
-      <button class="btn primary block" id="create">Створити кімнату</button>
-      <button class="btn ghost block" id="editorBtn">Створити свою вікторину</button>
+      <div class="divider">${L('або', 'or')}</div>
+      <button class="btn primary block" id="create">${L('Створити кімнату', 'Create room')}</button>
+      <button class="btn ghost block" id="editorBtn">${L('Створити свою вікторину', 'Create your own quiz')}</button>
     </div>`;
   const code = $('#code');
   code.oninput = () => code.value = code.value.replace(/\D/g, '').slice(0, 6);
@@ -887,22 +975,22 @@ async function findRoom(code){
 // Quiz choice for the room lobby.
 const quizOptions = () => {
   const pick = store.get('ts-pick-' + room?.code) || activeId();
-  const opts = [['template', 'Пробний шаблон', TEMPLATE_QUESTIONS.length], ...getQuizzes().map(z => [z.id, z.name, z.questions.length])];
-  return opts.map(([id, name, n]) => `<option value="${esc(id)}" ${id === pick ? 'selected' : ''}>${esc(name)} (${n} питань)</option>`).join('');
+  const opts = [['template', L('Пробний шаблон', 'Sample quiz'), template().length], ...getQuizzes().map(z => [z.id, z.name, z.questions.length])];
+  return opts.map(([id, name, n]) => `<option value="${esc(id)}" ${id === pick ? 'selected' : ''}>${esc(name)} (${qCount(n)})</option>`).join('');
 };
 async function pickQuiz(id){
-  const z = id === 'template' ? { name: 'Пробний шаблон', questions: TEMPLATE_QUESTIONS } : getQuizzes().find(x => x.id === id);
-  if (!z) throw new Error('Вікторину не знайдено.');
+  const z = id === 'template' ? { name: '', questions: template() } : getQuizzes().find(x => x.id === id);
+  if (!z) throw new Error(L('Вікторину не знайдено.', 'Quiz not found.'));
   store.set('ts-quiz-' + room.code, JSON.stringify(z.questions));
   store.set('ts-pick-' + room.code, id);
   await updateState({ ...state, total: z.questions.length, quiz_name: z.name });
-  toast('Вікторину змінено', true);
+  toast(L('Вікторину змінено', 'Quiz changed'), true);
 }
 
 async function createRoom(){
   const code = String(Math.floor(100000 + Math.random() * 900000)), key = uuid();
-  const quiz = activeQuiz() || TEMPLATE_QUESTIONS;
-  const quizName = activeId() === 'template' ? 'Пробний шаблон' : (getQuizzes().find(x => x.id === activeId())?.name || 'Пробний шаблон');
+  const quiz = activeQuiz() || template();
+  const quizName = activeId() === 'template' ? '' : (getQuizzes().find(x => x.id === activeId())?.name || '');  // порожньо = шаблон, назву кожен бачить своєю мовою
   store.set('ts-quiz-' + code, JSON.stringify(quiz));
   store.set('ts-pick-' + code, activeId());
   const { data, error } = await sb.from('ts_rooms')
@@ -916,9 +1004,9 @@ async function createRoom(){
 
 async function joinRoom(code){
   code = code.trim();
-  if (!/^\d{6}$/.test(code)) { $('#code').focus(); throw new Error('Введи шестизначний код.'); }
+  if (!/^\d{6}$/.test(code)) { $('#code').focus(); throw new Error(L('Введи шестизначний код.', 'Enter the 6-digit code.')); }
   const found = await findRoom(code);
-  if (!found) throw new Error('Кімнату не знайдено. Перевір код.');
+  if (!found) throw new Error(L('Кімнату не знайдено. Перевір код.', 'Room not found. Check the code.'));
   room = found; role = 'player'; meId = playerKey(code);
   const { data, error } = await sb.from('ts_players').select('id').eq('id', meId).eq('room_id', room.id).maybeSingle();
   if (error) throw error;
@@ -927,26 +1015,27 @@ async function joinRoom(code){
 
 async function resume(saved){
   const found = await findRoom(saved.code);
-  if (!found) { store.del('ts-session'); home(); throw new Error('Цієї кімнати вже немає.'); }
+  if (!found) { store.del('ts-session'); home(); throw new Error(L('Цієї кімнати вже немає.', 'This room no longer exists.')); }
   room = found; role = saved.role;
   if (role === 'player') meId = playerKey(saved.code);
   await enterRoom();
 }
 
 function profile(){
+  view = profile;
   app.innerHTML = `
     <div class="screen enter">
-      <div class="head"><span class="kicker">Кімната ${room.code}</span><h1>Як тебе звати?</h1></div>
+      <div class="head"><span class="kicker">${L('Кімната', 'Room')} ${room.code}</span><h1>${L('Як тебе звати?', 'What’s your name?')}</h1></div>
       <div class="card">
-        <input id="nickname" maxlength="22" placeholder="Твоє ім’я" autocomplete="nickname" enterkeyhint="go">
+        <input id="nickname" maxlength="22" placeholder="${L('Твоє ім’я', 'Your name')}" autocomplete="nickname" enterkeyhint="go">
       </div>
-      <button class="btn primary block" id="enter">У гру</button>
+      <button class="btn primary block" id="enter">${L('У гру', 'Join game')}</button>
     </div>`;
   const nick = $('#nickname'); nick.focus();
   nick.onkeydown = e => { if (e.key === 'Enter') $('#enter').click(); };
   $('#enter').onclick = e => act(e.currentTarget, async () => {
     const nickname = nick.value.trim();
-    if (!nickname) { nick.focus(); throw new Error('Введи своє ім’я.'); }
+    if (!nickname) { nick.focus(); throw new Error(L('Введи своє ім’я.', 'Enter your name.')); }
     const { error } = await sb.from('ts_players').insert({ id: meId, room_id: room.id, nickname, team: 'A', score: 0 });
     if (error) throw error;
     await enterRoom();
@@ -983,11 +1072,11 @@ function subscribe(){
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ts_votes', filter: f }, refresh(loadVotes))
     .subscribe(status => {
       if (status === 'SUBSCRIBED') {
-        setStatus('Кімната ' + room.code, true);
+        { const c = room.code; setStatus(() => L('Кімната ', 'Room ') + c, true); }
         // Catch up on anything missed while the connection was down (e.g. phone screen was locked).
         Promise.all([loadRoom(), loadPlayers(), loadAnswers(), loadVotes()]).then(render).catch(console.error);
       } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-        setStatus('Перепідключення…', false);
+        setStatus(() => L('Перепідключення…', 'Reconnecting…'), false);
       }
     });
 }
@@ -1013,7 +1102,7 @@ const playerList = (list = players, ranked = false, gains = null) => list.length
         ${gains ? `<span class="gain ${tone(gains[p.id] || 0)}">${signed(gains[p.id] || 0)}</span>` : ''}
         <span class="score">${p.score || 0}</span>
       </div>`).join('')}</div>`
-  : `<div class="empty">Поки нікого немає</div>`;
+  : `<div class="empty">${L('Поки нікого немає', 'No one here yet')}</div>`;
 const progress = (label, n, total) => `
   <div class="progress">
     <div class="progress-top"><span>${label}</span><b>${n} / ${total}</b></div>
@@ -1021,71 +1110,71 @@ const progress = (label, n, total) => `
   </div>`;
 // Cards from older games stored a single author; new ones store a list.
 const authorsOf = c => c.authors || (c.author_id ? [{ id: c.author_id, name: c.author }] : []);
-const nameOf = id => players.find(p => p.id === id)?.nickname || 'Гравець';
+const nameOf = id => players.find(p => p.id === id)?.nickname || L('Гравець', 'Player');
 const namesOf = list => list.map(a => esc(a.name)).join(', ');
 const votersOf = i => roundVotes().filter(v => v.card_index === i).map(v => players.find(p => p.id === v.player_id)).filter(Boolean);
 const vchips = list => list.map(p => `<span class="vchip ${p.id === meId ? 'me' : ''}">${avatar(p)}${esc(p.nickname)}</span>`).join('');
 function cardInfo(c, i){
   const voters = votersOf(i), authors = authorsOf(c);
-  if (c.kind === 'truth') return { label: 'Правда', who: 'Вгадали:', voters, pts: voters.length ? '+2 кожному' : '', tone: 'plus' };
-  if (c.kind === 'host') return { label: 'Пастка ведучого', who: 'Попались:', voters, pts: voters.length ? '−1 кожному' : '', tone: 'minus' };
+  if (c.kind === 'truth') return { label: L('Правда', 'Truth'), who: L('Вгадали:', 'Guessed:'), voters, pts: voters.length ? L('+2 кожному', '+2 each') : '', tone: 'plus' };
+  if (c.kind === 'host') return { label: L('Пастка ведучого', 'Host’s trap'), who: L('Попались:', 'Fell for it:'), voters, pts: voters.length ? L('−1 кожному', '−1 each') : '', tone: 'minus' };
   const many = authors.length > 1;
-  return { label: 'Вигадка · ' + namesOf(authors), who: 'Повірили:', voters,
-    pts: voters.length ? `${many ? 'авторам' : esc(authors[0]?.name || '')} +${voters.length}${many ? ' кожному' : ''}` : '', tone: 'plus' };
+  return { label: L('Вигадка', 'Fake') + ' · ' + namesOf(authors), who: L('Повірили:', 'Believed it:'), voters,
+    pts: voters.length ? `${many ? L('авторам', 'authors') : esc(authors[0]?.name || '')} +${voters.length}${many ? L(' кожному', ' each') : ''}` : '', tone: 'plus' };
 }
 const revealCards = () => `<div class="choices">${state.cards.map((c, i) => {
   const info = cardInfo(c, i);
   return `<div class="choice reveal ${c.kind === 'truth' ? 'truth' : c.kind === 'host' ? 'host' : ''}">
     <div class="choice-top">
-      <i class="letter">${LETTERS[i]}</i>
+      <i class="letter">${letters()[i]}</i>
       <span class="txt">${esc(c.text)}<small>${info.label}</small></span>
     </div>
-    <div class="voters">${info.voters.length ? `${info.who} ${vchips(info.voters)}` : 'Ніхто не обрав'}${info.pts ? `<span class="pts ${info.tone}">${info.pts}</span>` : ''}</div>
+    <div class="voters">${info.voters.length ? `${info.who} ${vchips(info.voters)}` : L('Ніхто не обрав', 'No one picked it')}${info.pts ? `<span class="pts ${info.tone}">${info.pts}</span>` : ''}</div>
   </div>`;
 }).join('')}</div>`;
 // Why this player got their points this round.
 function myReasons(){
   const rows = [], vote = roundVotes().find(v => v.player_id === meId), card = vote ? state.cards[vote.card_index] : null;
-  if (!card) rows.push(['Без голосу', 0]);
-  else if (card.kind === 'truth') rows.push(['Твій вибір — правда', 2]);
-  else if (card.kind === 'host') rows.push(['Твій вибір — пастка ведучого', -1]);
-  else rows.push([`Твій вибір — вигадка: ${namesOf(authorsOf(card))}`, 0]);
+  if (!card) rows.push([L('Без голосу', 'No vote'), 0]);
+  else if (card.kind === 'truth') rows.push([L('Твій вибір — правда', 'You picked the truth'), 2]);
+  else if (card.kind === 'host') rows.push([L('Твій вибір — пастка ведучого', 'You picked the host’s trap'), -1]);
+  else { const n = namesOf(authorsOf(card)); rows.push([L(`Твій вибір — вигадка: ${n}`, `You picked a fake by ${n}`), 0]); }
   state.cards.forEach((c, i) => {
     if (c.kind !== 'fake' || !authorsOf(c).some(a => a.id === meId)) return;
-    const v = votersOf(i);
-    rows.push([v.length ? `Твоїй вигадці повірили: ${v.map(p => esc(p.nickname)).join(', ')}` : 'Твоїй вигадці ніхто не повірив', v.length]);
+    const v = votersOf(i), who = v.map(p => esc(p.nickname)).join(', ');
+    rows.push([v.length ? L(`Твоїй вигадці повірили: ${who}`, `Your fake fooled: ${who}`) : L('Твоїй вигадці ніхто не повірив', 'No one fell for your fake'), v.length]);
   });
   return `<div class="reasons">${rows.map(([t, n]) => `<div class="reason"><span>${t}</span><span class="pts ${tone(n)}">${signed(n)}</span></div>`).join('')}</div>`;
 }
-const fmtQ = q => esc(q).replace(/(\S*)\s*___(\S*)/, '<span class="nw">$1 <span class="blank" aria-label="пропуск"></span>$2</span>');
-const roundLabel = () => `Раунд ${state.round + 1} / ${totalRounds()}`;
+const fmtQ = q => esc(q).replace(/(\S*)\s*___(\S*)/, '<span class="nw">$1 <span class="blank" aria-label="' + L('пропуск', 'blank') + '"></span>$2</span>');
+const roundLabel = () => `${L('Раунд', 'Round')} ${state.round + 1} / ${totalRounds()}`;
 const waiting = text => `<div class="waiting"><i></i>${text}</div>`;
 
 const ICON = {
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
   qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20v1M20 14v1" stroke-linecap="round"/></svg>'
 };
-const inviteLink = () => location.origin + location.pathname + '?room=' + room.code;
+const inviteLink = () => location.origin + location.pathname + '?room=' + room.code + (LANG === 'en' ? '&lang=en' : '');
 function qrSvg(text){
   const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
   const n = qr.getModuleCount(); let d = '';
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
-  return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR-код для входу в кімнату"><path d="${d}" fill="#0e120d"/></svg>`;
+  return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="${L('QR-код для входу в кімнату', 'QR code to join the room')}"><path d="${d}" fill="#0e120d"/></svg>`;
 }
 function showQR(){
-  if (!window.qrcode) throw new Error('Не вдалося створити QR-код. Скопіюй код кімнати.');
+  if (!window.qrcode) throw new Error(L('Не вдалося створити QR-код. Скопіюй код кімнати.', 'Could not create the QR code. Copy the room code instead.'));
   let dlg = $('#qrDialog');
   if (!dlg){ dlg = document.createElement('dialog'); dlg.id = 'qrDialog'; dlg.className = 'qr'; document.body.appendChild(dlg);
     dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); }
   dlg.innerHTML = `<div class="qr-card">
-      <button class="icon-btn" id="qrClose" aria-label="Закрити"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="icon-btn" id="qrClose" aria-label="${L('Закрити', 'Close')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div class="qr-img">${qrSvg(inviteLink())}</div>
-      <p>Скануй камерою телефона</p>
+      <p>${L('Скануй камерою телефона', 'Scan with your phone camera')}</p>
       <div class="code">${room.code}</div>
-      <button class="btn ghost block" id="qrLink">${ICON.copy}Копіювати посилання</button>
+      <button class="btn ghost block" id="qrLink">${ICON.copy}${L('Копіювати посилання', 'Copy link')}</button>
     </div>`;
   $('#qrClose').onclick = () => dlg.close();
-  $('#qrLink').onclick = async () => { try { await navigator.clipboard.writeText(inviteLink()); toast('Посилання скопійовано', true); } catch { toast(inviteLink(), true); } };
+  $('#qrLink').onclick = async () => { try { await navigator.clipboard.writeText(inviteLink()); toast(L('Посилання скопійовано', 'Link copied'), true); } catch { toast(inviteLink(), true); } };
   dlg.showModal();
 }
 
@@ -1094,32 +1183,32 @@ function hostView(){
   if (state.phase === 'lobby') return `
     <div class="screen">
       <div class="card lobby-code">
-        <span class="kicker" style="text-align:center">Код кімнати</span>
+        <span class="kicker" style="text-align:center">${L('Код кімнати', 'Room code')}</span>
         <div class="code">${room.code}</div>
         <div class="row">
-          <button class="btn ghost" id="copy">${ICON.copy}Копіювати</button>
-          <button class="btn accent" id="qr">${ICON.qr}QR-код</button>
+          <button class="btn ghost" id="copy">${ICON.copy}${L('Копіювати', 'Copy')}</button>
+          <button class="btn accent" id="qr">${ICON.qr}${L('QR-код', 'QR code')}</button>
         </div>
       </div>
       <div class="stack">
-        <h2>Гравці · ${players.length}</h2>
+        <h2>${L('Гравці', 'Players')} · ${players.length}</h2>
         ${playerList()}
       </div>
-      <div class="stack"><h2>Вікторина</h2>
+      <div class="stack"><h2>${L('Вікторина', 'Quiz')}</h2>
         <select id="quizPick">${quizOptions()}</select>
       </div>
-      <button class="btn primary block" id="start" ${players.length < 1 ? 'disabled' : ''}>Почати гру</button>
+      <button class="btn primary block" id="start" ${players.length < 1 ? 'disabled' : ''}>${L('Почати гру', 'Start game')}</button>
     </div>`;
   if (state.phase === 'final') return finalView(true);
   const q = state.question || { q: '' };
   let body = '';
-  if (state.phase === 'collect') body = `${progress('Відповіді', roundAnswers().length, players.length)}${whoIsDone(roundAnswers())}<button class="btn accent block" id="show">Показати варіанти</button>`;
-  if (state.phase === 'vote') body = `${revealHidden()}${progress('Голоси', roundVotes().length, players.length)}${whoIsDone(roundVotes())}<button class="btn accent block" id="reveal">Розкрити правду</button>`;
-  if (state.phase === 'reveal') body = `${revealCards()}<div class="stack"><h2>Рахунок</h2>${playerList(sorted(), false, state.last_delta || {})}</div>
-    <button class="btn primary block" id="next">${state.round >= totalRounds() - 1 ? 'Завершити гру' : 'Наступне питання'}</button>`;
+  if (state.phase === 'collect') body = `${progress(L('Відповіді', 'Answers'), roundAnswers().length, players.length)}${whoIsDone(roundAnswers())}<button class="btn accent block" id="show">${L('Показати варіанти', 'Show options')}</button>`;
+  if (state.phase === 'vote') body = `${revealHidden()}${progress(L('Голоси', 'Votes'), roundVotes().length, players.length)}${whoIsDone(roundVotes())}<button class="btn accent block" id="reveal">${L('Розкрити правду', 'Reveal the truth')}</button>`;
+  if (state.phase === 'reveal') body = `${revealCards()}<div class="stack"><h2>${L('Рахунок', 'Score')}</h2>${playerList(sorted(), false, state.last_delta || {})}</div>
+    <button class="btn primary block" id="next">${state.round >= totalRounds() - 1 ? L('Завершити гру', 'Finish game') : L('Наступне питання', 'Next question')}</button>`;
   return `<div class="screen"><div class="head"><span class="kicker">${roundLabel()}</span><h1>${fmtQ(q.q)}</h1></div>${body}</div>`;
 }
-const revealHidden = () => `<div class="choices">${state.cards.map((c, i) => `<div class="choice"><i class="letter">${LETTERS[i]}</i><span class="txt">${esc(c.text)}</span></div>`).join('')}</div>`;
+const revealHidden = () => `<div class="choices">${state.cards.map((c, i) => `<div class="choice"><i class="letter">${letters()[i]}</i><span class="txt">${esc(c.text)}</span></div>`).join('')}</div>`;
 
 const CROWN = `<svg class="crown" viewBox="0 0 80 56" aria-hidden="true">
   <path d="M8 46 4 14l20 16L40 4l16 26 20-16-4 32Z" fill="#b8f838" stroke="#e8a93a" stroke-width="2.5" stroke-linejoin="round"/>
@@ -1131,19 +1220,19 @@ function finalView(isHost){
   const ranked = sorted(), top = ranked[0]?.score || 0;
   const winners = ranked.filter(p => (p.score || 0) === top), m = me();
   const iWon = m && winners.some(p => p.id === m.id);
-  const title = isHost ? 'Фінал' : iWon ? 'Ти переможець!' : `Твоє місце: ${placeOf(m)}`;
+  const title = isHost ? L('Фінал', 'Final') : iWon ? L('Ти переможець!', 'You won!') : `${L('Твоє місце', 'Your place')}: ${placeOf(m)}`;
   return `
     <div class="screen">
-      <div class="head"><span class="kicker">Гру завершено</span><h1>${title}</h1></div>
+      <div class="head"><span class="kicker">${L('Гру завершено', 'Game over')}</span><h1>${title}</h1></div>
       ${winners.length ? `<div class="winner">
         ${CROWN}
-        <span class="place">${winners.length > 1 ? 'Спільне 1 місце' : '1 місце'}</span>
+        <span class="place">${winners.length > 1 ? L('Спільне 1 місце', 'Shared 1st place') : L('1 місце', '1st place')}</span>
         <span class="wname">${winners.map(p => esc(p.nickname)).join(' & ')}</span>
         <span class="podium-score">${top} ${pts(top)}</span>
       </div>` : ''}
-      <div class="stack"><h2>Рейтинг</h2>${playerList(ranked, true)}</div>
-      ${isHost ? `<button class="btn primary block" id="again">Зіграти ще раз</button>` : ''}
-      <button class="btn ghost block" id="leave">Вийти з кімнати</button>
+      <div class="stack"><h2>${L('Рейтинг', 'Ranking')}</h2>${playerList(ranked, true)}</div>
+      ${isHost ? `<button class="btn primary block" id="again">${L('Зіграти ще раз', 'Play again')}</button>` : ''}
+      <button class="btn ghost block" id="leave">${L('Вийти з кімнати', 'Leave room')}</button>
     </div>`;
 }
 
@@ -1166,7 +1255,7 @@ const DRUM = `<svg viewBox="0 0 240 200" aria-hidden="true">
 
 let prevPhase = '', drumTimer = null, celebrateNext = false;
 function showDrumroll(){
-  app.innerHTML = `<div class="screen enter drumroll">${DRUM}<span class="kicker">Барабанний дріб</span><h1>Хто ж переміг<span class="dots"><i>.</i><i>.</i><i>.</i></span></h1></div>`;
+  app.innerHTML = `<div class="screen enter drumroll">${DRUM}<span class="kicker">${L('Барабанний дріб', 'Drumroll')}</span><h1>${L('Хто ж переміг', 'And the winner is')}<span class="dots"><i>.</i><i>.</i><i>.</i></span></h1></div>`;
   sfx.drumroll();
   drumTimer = setTimeout(() => { drumTimer = null; celebrateNext = true; lastViewKey = ''; render(); }, reducedMotion() ? 1500 : 3300);
 }
@@ -1213,7 +1302,7 @@ function celebrate(){
 
 function bindHost(){
   const on = (id, fn) => { const b = $('#' + id); if (b) b.onclick = e => act(e.currentTarget, fn); };
-  on('copy', async () => { await navigator.clipboard?.writeText(room.code); toast('Код скопійовано', true); });
+  on('copy', async () => { await navigator.clipboard?.writeText(room.code); toast(L('Код скопійовано', 'Code copied'), true); });
   on('qr', async () => showQR());
   on('start', () => beginRound(0));
   const pick = $('#quizPick');
@@ -1255,7 +1344,7 @@ async function showCards(){
 async function scoreRound(){
   await Promise.all([loadVotes(), loadPlayers()]);
   const sec = getSecret();
-  if (!sec || sec.round_key !== state.round_key) throw new Error('Картки раунду не знайдено на цьому пристрої.');
+  if (!sec || sec.round_key !== state.round_key) throw new Error(L('Картки раунду не знайдено на цьому пристрої.', 'This round’s cards were not found on this device.'));
   const cards = sec.cards;
   const delta = {};
   for (const v of roundVotes()){
@@ -1291,10 +1380,10 @@ function playerView(){
   if (state.phase === 'lobby') return `
     <div class="screen">
       ${chip}
-      <div class="head"><span class="kicker">Кімната ${room.code}</span><h1>Ти в грі!</h1></div>
-      <p class="lead">Вікторина: ${esc(state.quiz_name || 'Пробний шаблон')}</p>
-      ${waiting('Чекаємо на старт')}
-      <div class="stack"><h2>Гравці · ${players.length}</h2>${playerList()}</div>
+      <div class="head"><span class="kicker">${L('Кімната', 'Room')} ${room.code}</span><h1>${L('Ти в грі!', 'You’re in!')}</h1></div>
+      <p class="lead">${L('Вікторина', 'Quiz')}: ${esc(state.quiz_name || L('Пробний шаблон', 'Sample quiz'))}</p>
+      ${waiting(L('Чекаємо на старт', 'Waiting for the start'))}
+      <div class="stack"><h2>${L('Гравці', 'Players')} · ${players.length}</h2>${playerList()}</div>
     </div>`;
   if (state.phase === 'final') return finalView(false);
   const q = state.question || { q: '' };
@@ -1303,23 +1392,23 @@ function playerView(){
   let body = '';
   if (state.phase === 'collect') body = mine
     ? `<div class="done">${CHECK}<span>«${esc(mine.answer)}»</span></div>
-       <button class="btn ghost block" id="edit">Змінити</button>${waiting('Чекаємо на інших')}`
-    : `<div class="card"><input id="answer" maxlength="120" placeholder="Твоя вигадка" autocomplete="off" enterkeyhint="send"></div>
-       <button class="btn primary block" id="send">Надіслати</button>`;
+       <button class="btn ghost block" id="edit">${L('Змінити', 'Change')}</button>${waiting(L('Чекаємо на інших', 'Waiting for others'))}`
+    : `<div class="card"><input id="answer" maxlength="120" placeholder="${L('Твоя вигадка', 'Your fake answer')}" autocomplete="off" enterkeyhint="send"></div>
+       <button class="btn primary block" id="send">${L('Надіслати', 'Send')}</button>`;
   if (state.phase === 'vote') body = `
     <div class="choices">${state.cards.map((c, i) => {
       const myText = norm(mine?.answer || ''), same = state.cards.filter(x => norm(x.text) === myText).length,
         own = !!myText && norm(c.text) === myText && same === 1;  // збіг із чужою вигадкою: картки окремі, свою не можна вгадати за текстом
       return `<button class="choice ${vote?.card_index === i ? 'selected' : ''}" data-vote="${i}" ${own ? 'disabled' : ''}>
-        <i class="letter">${LETTERS[i]}</i><span class="txt">${esc(c.text)}${own ? '<small>Твоя вигадка</small>' : ''}</span></button>`;
+        <i class="letter">${letters()[i]}</i><span class="txt">${esc(c.text)}${own ? `<small>${L('Твоя вигадка', 'Your fake')}</small>` : ''}</span></button>`;
     }).join('')}</div>
-    ${vote ? waiting('Голос прийнято') : ''}`;
+    ${vote ? waiting(L('Голос прийнято', 'Vote received')) : ''}`;
   if (state.phase === 'reveal'){
     const d = state.last_delta?.[meId] || 0;
     body = `<div class="delta ${d > 0 ? 'plus' : d < 0 ? 'minus' : 'zero'}">${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '0'}</div>
-      ${myReasons()}${revealCards()}${waiting('Наступне питання скоро')}`;
+      ${myReasons()}${revealCards()}${waiting(L('Наступне питання скоро', 'Next question soon'))}`;
   }
-  return `<div class="screen">${chip}<div class="head"><span class="kicker">${state.phase === 'vote' ? 'Де правда?' : roundLabel()}</span><h1>${fmtQ(q.q)}</h1></div>${body}</div>`;
+  return `<div class="screen">${chip}<div class="head"><span class="kicker">${state.phase === 'vote' ? L('Де правда?', 'Where’s the truth?') : roundLabel()}</span><h1>${fmtQ(q.q)}</h1></div>${body}</div>`;
 }
 
 function bindPlayer(){
@@ -1355,6 +1444,7 @@ function bindPlayer(){
 let lastRevealKey = '', lastViewKey = '';
 function render(){
   if (!room) return home();
+  view = render;
   if (state.phase === 'final' && prevPhase && prevPhase !== 'final' && !drumTimer){ prevPhase = 'final'; return showDrumroll(); }
   if (drumTimer) return;
   // Keep an unsent answer typed by the player when other people's updates re-render the screen.
@@ -1379,7 +1469,7 @@ function render(){
 }
 
 function init(){
-  if (!window.supabase){ setStatus('Офлайн', false); app.innerHTML = `<div class="screen"><h1>Не вдалося завантажити гру</h1><button class="btn primary" onclick="location.reload()">Оновити</button></div>`; return; }
+  if (!window.supabase){ setStatus(() => L('Офлайн', 'Offline'), false); view = null; app.innerHTML = `<div class="screen"><h1>${L('Не вдалося завантажити гру', 'Could not load the game')}</h1><button class="btn primary" onclick="location.reload()">${L('Оновити', 'Reload')}</button></div>`; return; }
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   home();
   // Opened from the QR code: go straight to the name screen for that room.
