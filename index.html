@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111412">
-<title>Варіанти</title>
+<title>Пастка</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111412'/%3E%3Crect x='12' y='14' width='40' height='36' rx='7' fill='%23161a17' stroke='%2378e838' stroke-width='3'/%3E%3Crect x='19' y='24' width='26' height='6' rx='3' fill='%2378e838'/%3E%3Crect x='19' y='35' width='18' height='5' rx='2.5' fill='%23f0489a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -237,8 +237,6 @@ dialog.panel[open]{animation:slide .22s ease-out}
 .panel details.controls[open] summary::after{content:" −";}
 .panel details.controls p{margin-top:10px}
 .panel-links{display:flex;flex-direction:column;gap:10px}
-.panel .inspired{margin-bottom:4px}
-.panel .inspired a{color:var(--pink);font-weight:700}
 .panel .scoring{margin-top:6px}
 .setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow);font-weight:800}
 .switch{position:relative;width:54px;height:32px;border-radius:99px;background:#e6dfe9;flex:none;transition:background .15s}
@@ -340,7 +338,7 @@ dialog.panel{background-color:#111412}
   <rect width="100%" height="100%" fill="url(#grid)" mask="url(#fadeM)"/>
 </svg>
 <header>
-  <a class="logo" id="logoHome" href="#" aria-label="На головну">Варіанти</a>
+  <a class="logo" id="logoHome" href="#" aria-label="На головну">Пастка</a>
   <div class="status" id="status"><i></i><span>Підключення…</span></div>
   <button class="icon-btn" id="menuBtn" aria-label="Меню" aria-haspopup="dialog">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -477,7 +475,6 @@ function syncSoundUI(){ $('#soundToggle')?.setAttribute('aria-checked', soundOn)
 /* ---------- panel ---------- */
 const panel = $('#panel');
 const ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-const ICON_YT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="#ff0033"/><path d="M10 9l5.2 3L10 15z" fill="#fff"/></svg>';
 const ICON_GH = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>';
 const ICON_STAR = '<svg class="star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.5 2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95L12 2.5Z"/></svg>';
 
@@ -485,7 +482,7 @@ function renderPanel(){
   const open = [...panel.querySelectorAll('details')].map(d => d.open);
   $('#panelInner').innerHTML = `
     <div class="panel-head">
-      <h2>${L('Варіанти', 'Variants')}</h2>
+      <h2>${L('Пастка', 'The Trap')}</h2>
       <button class="icon-btn" id="closePanel" aria-label="${L('Закрити', 'Close')}">${ICON_CLOSE}</button>
     </div>
     <section>
@@ -516,10 +513,7 @@ function renderPanel(){
         'Everything works with touch or a mouse. On a computer, press <b>Enter</b> to send an answer or a code.')}</p>
     </details>
     <div class="panel-links">
-      <p class="inspired">${L('«Варіанти» — це комедійно-інтелектуальне шоу на YouTube-каналі <a href="https://www.youtube.com/@tochkazboru/videos" target="_blank" rel="noopener">Точка Збору</a>, у якому учасники вгадують правду серед варіантів відповіді або намагаються переконати інших повірити у свою вигадку.',
-        'Inspired by “Варіанти” (Variants), a comedy quiz show on the Ukrainian YouTube channel <a href="https://www.youtube.com/@tochkazboru/videos" target="_blank" rel="noopener">Tochka Zboru</a>, where contestants spot the truth among the options or try to make others believe their own made-up answer.')}</p>
-      <a class="gh" href="https://youtube.com/@tochkazboru" target="_blank" rel="noopener">${ICON_YT}${L('Точка збору', 'Tochka Zboru')}</a>
-      <a class="gh" href="https://github.com/whyuxavier/varianty" target="_blank" rel="noopener">${ICON_GH}GitHub${ICON_STAR}</a>
+      <a class="gh" href="https://github.com/whyuxavier/pastka" target="_blank" rel="noopener">${ICON_GH}GitHub${ICON_STAR}</a>
     </div>
     <section>
       <h3>${L('Налаштування', 'Settings')}</h3>
@@ -544,9 +538,9 @@ function renderPanel(){
 
 function applyStatic(){
   document.documentElement.lang = LANG;
-  document.title = L('Варіанти', 'Variants');
+  document.title = L('Пастка', 'The Trap');
   const logo = $('#logoHome');
-  logo.textContent = L('Варіанти', 'Variants');
+  logo.textContent = L('Пастка', 'The Trap');
   logo.setAttribute('aria-label', L('На головну', 'Home'));
   $('#menuBtn').setAttribute('aria-label', L('Меню', 'Menu'));
   panel.setAttribute('aria-label', L('Меню', 'Menu'));
