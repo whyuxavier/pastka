@@ -393,7 +393,109 @@ const TEMPLATE_EN = [
   {q:'Botanically speaking, bananas are ___.', a:'berries', d:'nuts'},
   {q:'An octopus has ___ hearts.', a:'three', d:'two'}
 ];
-const template = () => LANG === 'en' ? TEMPLATE_EN : TEMPLATE_UK;
+const BUILTINS = [
+  {id:'template', n:['Пробний шаблон','Sample quiz'], uk:TEMPLATE_UK, en:TEMPLATE_EN},
+  {id:'tpl-pc', n:["Комп'ютери й техніка",'Computers and gadgets'], uk:[
+    {q:'Перший комп\'ютерний «баг» 1947 року був ___.', a:'справжньою міллю, що застрягла в реле', d:'тарганом у перфокарті'},
+    {q:'Першу комп\'ютерну мишу Дугласа Енгельбарта зробили з ___.', a:'дерева', d:'слонової кістки'},
+    {q:'Жорсткий диск IBM 350 (1956) на 5 мегабайтів важив ___.', a:'близько тонни', d:'близько 50 кілограмів'},
+    {q:'Комп\'ютер ENIAC (1946) займав ___.', a:'цілу залу, приблизно 167 м²', d:'один великий письмовий стіл'},
+    {q:'Слово «піксель» утворили з англійських слів ___.', a:'picture element — «елемент зображення»', d:'pixie cell — «клітинка феї»'},
+    {q:'Бортовий комп\'ютер «Аполлона-11», що летів на Місяць, мав оперативну пам\'ять близько ___.', a:'4 кілобайтів', d:'4 мегабайтів'},
+    {q:'У Данії символ @ називають ___.', a:'«хобот слона»', d:'«вушко кота»'},
+    {q:'Перший вірус для ПК «Brain» (1986) написали ___.', a:'двоє братів із Пакистану, які залишили в коді свою адресу й телефон', d:'студенти MIT як першоквітневий жарт'}
+  ], en:[
+    {q:'The first computer "bug" in 1947 was ___.', a:'a real moth stuck in a relay', d:'a cockroach in a punch card'},
+    {q:'Douglas Engelbart\'s first computer mouse was made of ___.', a:'wood', d:'ivory'},
+    {q:'The IBM 350 hard drive (1956), holding 5 megabytes, weighed ___.', a:'about a ton', d:'about 50 kilograms'},
+    {q:'The ENIAC computer (1946) took up ___.', a:'a whole room, about 167 m²', d:'one large office desk'},
+    {q:'The word "pixel" comes from ___.', a:'picture element', d:'pixie cell'},
+    {q:'The Apollo 11 guidance computer that flew to the Moon had about ___ of RAM.', a:'4 kilobytes', d:'4 megabytes'},
+    {q:'In Denmark, the @ symbol is called ___.', a:'"elephant\'s trunk"', d:'"cat\'s ear"'},
+    {q:'The first PC virus, "Brain" (1986), was written by ___.', a:'two brothers from Pakistan who left their address and phone number in the code', d:'MIT students as an April Fools\' joke'}
+  ]},
+  {id:'tpl-net', n:['Інтернет і соцмережі','Internet and social media'], uk:[
+    {q:'Перший у світі вебсайт (1991) ___.', a:'досі можна відкрити за адресою info.cern.ch', d:'видалили вже через тиждень'},
+    {q:'Перше відео на YouTube (2005) — це ___.', a:'19 секунд про слонів у зоопарку', d:'котик, що грає на піаніно'},
+    {q:'Перший твіт засновника Twitter пізніше продали як NFT за ___.', a:'майже 3 мільйони доларів', d:'300 доларів'},
+    {q:'Один із перших наборів емодзі — 176 картинок 12×12 пікселів — створили в 1999 році для ___.', a:'японського мобільного інтернету', d:'гри на Game Boy'},
+    {q:'Перший спам-лист (1978) отримали ___.', a:'майже 400 користувачів мережі ARPANET — це була реклама комп\'ютерів', d:'мільйон людей — це було повідомлення про виграш'},
+    {q:'Слово «спам» походить від ___.', a:'назви консервованого м\'яса з жартівливого скетчу', d:'скорочення «спільна масова розсилка»'},
+    {q:'Знак @ в електронній пошті вперше використав ___ у 1971 році.', a:'Рей Томлінсон, автор першої програми листування між комп\'ютерами', d:'Білл Гейтс'},
+    {q:'Назва Wi-Fi насправді ___.', a:'нічого не означає — це вигадана назва, співзвучна з Hi-Fi', d:'означає Wireless Fidelity — «бездротова точність»'}
+  ], en:[
+    {q:'The world\'s first website (1991) ___.', a:'can still be opened at info.cern.ch', d:'was deleted a week later'},
+    {q:'The first YouTube video (2005) is ___.', a:'19 seconds about elephants at a zoo', d:'a cat playing the piano'},
+    {q:'The first tweet by Twitter\'s founder was later sold as an NFT for ___.', a:'almost 3 million dollars', d:'300 dollars'},
+    {q:'One of the first emoji sets — 176 images of 12×12 pixels — was made in 1999 for ___.', a:'Japanese mobile internet', d:'a Game Boy game'},
+    {q:'The first spam email (1978) went to ___.', a:'almost 400 ARPANET users, advertising computers', d:'a million people, announcing a prize'},
+    {q:'The word "spam" comes from ___.', a:'a canned meat brand in a comedy sketch', d:'"special personal advertising message"'},
+    {q:'The @ sign was first used in email in 1971 by ___.', a:'Ray Tomlinson, who wrote the first program for mail between computers', d:'Bill Gates'},
+    {q:'The name Wi-Fi actually ___.', a:'means nothing — it was made up to sound like Hi-Fi', d:'stands for Wireless Fidelity'}
+  ]},
+  {id:'tpl-games', n:['Відеоігри','Video games'], uk:[
+    {q:'Маріо спершу звали ___.', a:'Джампмен (Jumpman)', d:'Хаммермен'},
+    {q:'Pac-Man у Японії спочатку називався ___.', a:'Puck-Man', d:'Pizza-Man'},
+    {q:'Кріпер у Minecraft з\'явився через ___.', a:'помилку в моделі свині — переплутали висоту й довжину', d:'ідею зробити ходячий кущ'},
+    {q:'Гра Angry Birds з\'явилася в ___.', a:'Фінляндії', d:'Південній Кореї'},
+    {q:'Сонік став синім, бо ___.', a:'такого кольору логотип компанії Sega', d:'синій найкраще видно на зеленій траві'},
+    {q:'Одна з перших популярних відеоігор Pong (1972) імітувала ___.', a:'настільний теніс', d:'футбол'},
+    {q:'Гру «S.T.A.L.K.E.R.» створила київська студія ___.', a:'GSC Game World', d:'CD Projekt'},
+    {q:'Найбільш продавана відеогра всіх часів — ___.', a:'Minecraft', d:'GTA V'}
+  ], en:[
+    {q:'Mario\'s original name was ___.', a:'Jumpman', d:'Hammerman'},
+    {q:'In Japan, Pac-Man was first called ___.', a:'Puck-Man', d:'Pizza-Man'},
+    {q:'The Minecraft Creeper appeared because of ___.', a:'a mistake in the pig model — height and length were swapped', d:'an idea to make a walking bush'},
+    {q:'Angry Birds was created in ___.', a:'Finland', d:'South Korea'},
+    {q:'Sonic is blue because ___.', a:'it matches the Sega logo', d:'blue stands out best on green grass'},
+    {q:'Pong (1972), one of the first popular video games, imitated ___.', a:'table tennis', d:'football'},
+    {q:'S.T.A.L.K.E.R. was made by the Kyiv studio ___.', a:'GSC Game World', d:'CD Projekt'},
+    {q:'The best-selling video game of all time is ___.', a:'Minecraft', d:'GTA V'}
+  ]},
+  {id:'tpl-ai', n:['ШІ та роботи','AI and robots'], uk:[
+    {q:'Слово «робот» з\'явилося в п\'єсі 1920 року ___.', a:'чеського письменника Карела Чапека', d:'американського фантаста Айзека Азімова'},
+    {q:'Чеське слово «robota», від якого походить «робот», означає ___.', a:'підневільну, каторжну працю', d:'залізну людину'},
+    {q:'У 1997 році комп\'ютер IBM Deep Blue ___.', a:'переміг чемпіона світу з шахів', d:'виграв телевікторину Jeopardy!'},
+    {q:'Один із перших чат-ботів ELIZA (1966) удавав ___.', a:'психотерапевта', d:'шкільного вчителя'},
+    {q:'Тест Тюрінга перевіряє, чи може машина ___.', a:'у розмові видати себе за людину', d:'розв\'язати будь-яку математичну задачу'},
+    {q:'Програма AlphaGo в 2016 році ___.', a:'перемогла одного з найсильніших гравців світу в го', d:'склала іспит у медичному університеті'},
+    {q:'Компанія, що випустила робот-пилосос Roomba, до того робила ___.', a:'роботів для армії й розмінування', d:'радіокеровані іграшки'},
+    {q:'ChatGPT набрав мільйон користувачів за ___.', a:'5 днів', d:'5 місяців'}
+  ], en:[
+    {q:'The word "robot" first appeared in a 1920 play by ___.', a:'Czech writer Karel Čapek', d:'American author Isaac Asimov'},
+    {q:'The Czech word "robota", the root of "robot", means ___.', a:'forced labour', d:'iron man'},
+    {q:'In 1997, IBM\'s Deep Blue computer ___.', a:'beat the world chess champion', d:'won the quiz show Jeopardy!'},
+    {q:'ELIZA (1966), one of the first chatbots, pretended to be ___.', a:'a psychotherapist', d:'a school teacher'},
+    {q:'The Turing test checks whether a machine can ___.', a:'pass for a human in conversation', d:'solve any maths problem'},
+    {q:'In 2016, the AlphaGo program ___.', a:'beat one of the world\'s strongest Go players', d:'passed a medical school exam'},
+    {q:'Before the Roomba vacuum, its maker built ___.', a:'robots for the army and bomb disposal', d:'remote-control toys'},
+    {q:'ChatGPT reached a million users in ___.', a:'5 days', d:'5 months'}
+  ]},
+  {id:'tpl-code', n:['Програмування','Programming'], uk:[
+    {q:'Мову Python назвали на честь ___.', a:'британського комедійного шоу «Літаючий цирк Монті Пайтона»', d:'змії пітона'},
+    {q:'Першою програмісткою вважають ___.', a:'Аду Лавлейс, яка в 1840-х писала програму для ще не збудованої машини', d:'Грейс Гоппер'},
+    {q:'Метод «гумової качечки» в програмуванні — це коли ___.', a:'пояснюєш код іграшковій качці й сам знаходиш помилку', d:'кладуть качку біля ноутбука, щоб він не засинав'},
+    {q:'Першу версію JavaScript створили приблизно за ___.', a:'10 днів', d:'10 років'},
+    {q:'Традиційно перша програма новачка виводить ___.', a:'Hello, World!', d:'1 + 1 = 2'},
+    {q:'256-й день року — це ___.', a:'День програміста, бо 256 = 2⁸', d:'День системного адміністратора'},
+    {q:'«Адресну мову» програмування в 1955 році створила ___.', a:'українська науковиця Катерина Ющенко', d:'команда інженерів IBM'},
+    {q:'Малу електронну лічильну машину (МЕЛМ), одну з перших у Європі, створили ___.', a:'у Києві під керівництвом Сергія Лебедєва', d:'у Варшаві'}
+  ], en:[
+    {q:'Python was named after ___.', a:'the British comedy show "Monty Python\'s Flying Circus"', d:'the python snake'},
+    {q:'The first programmer is considered to be ___.', a:'Ada Lovelace, who wrote a program in the 1840s for a machine never built', d:'Grace Hopper'},
+    {q:'"Rubber duck debugging" means ___.', a:'explaining your code to a toy duck and finding the bug yourself', d:'putting a duck next to the laptop so it doesn\'t sleep'},
+    {q:'The first version of JavaScript was made in about ___.', a:'10 days', d:'10 years'},
+    {q:'Traditionally, a beginner\'s first program prints ___.', a:'Hello, World!', d:'1 + 1 = 2'},
+    {q:'The 256th day of the year is ___.', a:'Programmers\' Day, because 256 = 2⁸', d:'System Administrator Day'},
+    {q:'The "Address" programming language was created in 1955 by ___.', a:'Ukrainian scientist Kateryna Yushchenko', d:'a team of IBM engineers'},
+    {q:'MESM, one of the first computers in Europe, was built ___.', a:'in Kyiv under Serhiy Lebedev', d:'in Warsaw'}
+  ]}
+];
+const builtin = id => BUILTINS.find(b => b.id === id);
+const template = (id = 'template') => { const b = builtin(id) || BUILTINS[0]; return LANG === 'en' ? b.en : b.uk; };
+const builtinName = id => { const b = builtin(id) || BUILTINS[0]; return L(b.n[0], b.n[1]); };
+const builtinToken = id => id === 'template' ? '' : '@' + id;  // назву шаблону кожен бачить своєю мовою
+const quizTitle = s => s && s[0] === '@' && builtin(s.slice(1)) ? builtinName(s.slice(1)) : (s || L('Пробний шаблон', 'Sample quiz'));
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -622,7 +724,7 @@ const getQuizzes = () => { try { return JSON.parse(store.get(QUIZZES_KEY) || '[]
 const saveQuizzes = list => store.set(QUIZZES_KEY, JSON.stringify(list));
 const activeId = () => store.get(ACTIVE_KEY) || 'template';
 function activeQuiz(){
-  const id = activeId(); if (id === 'template') return null;
+  const id = activeId(); if (builtin(id)) return null;
   const z = getQuizzes().find(x => x.id === id); return z ? z.questions : null;
 }
 const cleanQ = x => ({ q: String(x.q ?? '').trim(), a: String(x.a ?? '').trim(), d: String(x.d ?? '').trim(), same: !!x.same, source: String(x.source ?? '').trim() });
@@ -868,7 +970,7 @@ function editorAction(act, id){
   if (act === 'edit'){ const z = find(id); if (z) openDraft(z.id, z.name, z.questions); return; }
   if (act === 'copy'){ return openDraft(null, L('Копія шаблону', 'Template copy'), template()); }
   if (act === 'export'){
-    const z = id === 'template' ? { name: L('Пробний шаблон', 'Sample quiz'), questions: template() } : find(id);
+    const z = builtin(id) ? { name: builtinName(id), questions: template(id) } : find(id);
     if (z) download(safeName(z.name) + '.txt', toTxt(z.questions), 'text/plain;charset=utf-8');
     return;
   }
@@ -1003,11 +1105,11 @@ async function findRoom(code){
 // Quiz choice for the room lobby.
 const quizOptions = () => {
   const pick = store.get('ts-pick-' + room?.code) || activeId();
-  const opts = [['template', L('Пробний шаблон', 'Sample quiz'), template().length], ...getQuizzes().map(z => [z.id, z.name, z.questions.length])];
+  const opts = [...BUILTINS.map(b => [b.id, builtinName(b.id), template(b.id).length]), ...getQuizzes().map(z => [z.id, z.name, z.questions.length])];
   return opts.map(([id, name, n]) => `<option value="${esc(id)}" ${id === pick ? 'selected' : ''}>${esc(name)} (${qCount(n)})</option>`).join('');
 };
 async function pickQuiz(id){
-  const z = id === 'template' ? { name: '', questions: template() } : getQuizzes().find(x => x.id === id);
+  const z = builtin(id) ? { name: builtinToken(id), questions: template(id) } : getQuizzes().find(x => x.id === id);
   if (!z) throw new Error(L('Вікторину не знайдено.', 'Quiz not found.'));
   store.set('ts-quiz-' + room.code, JSON.stringify(z.questions));
   store.set('ts-pick-' + room.code, id);
@@ -1017,8 +1119,8 @@ async function pickQuiz(id){
 
 async function createRoom(){
   const code = String(Math.floor(100000 + Math.random() * 900000)), key = uuid();
-  const quiz = activeQuiz() || template();
-  const quizName = activeId() === 'template' ? '' : (getQuizzes().find(x => x.id === activeId())?.name || '');  // порожньо = шаблон, назву кожен бачить своєю мовою
+  const quiz = activeQuiz() || template(activeId());
+  const quizName = builtin(activeId()) ? builtinToken(activeId()) : (getQuizzes().find(x => x.id === activeId())?.name || '');  // порожньо = шаблон, назву кожен бачить своєю мовою
   store.set('ts-quiz-' + code, JSON.stringify(quiz));
   store.set('ts-pick-' + code, activeId());
   const { data, error } = await sb.from('ts_rooms')
@@ -1412,7 +1514,7 @@ function playerView(){
     <div class="screen">
       ${chip}
       <div class="head"><span class="kicker">${L('Кімната', 'Room')} ${room.code}</span><h1>${L('Ти в грі!', 'You’re in!')}</h1></div>
-      <p class="lead">${L('Вікторина', 'Quiz')}: ${esc(state.quiz_name || L('Пробний шаблон', 'Sample quiz'))}</p>
+      <p class="lead">${L('Вікторина', 'Quiz')}: ${esc(quizTitle(state.quiz_name))}</p>
       ${waiting(L('Чекаємо на старт', 'Waiting for the start'))}
       <div class="stack"><h2>${L('Гравці', 'Players')} · ${players.length}</h2>${playerList()}</div>
     </div>`;
