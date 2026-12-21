@@ -299,6 +299,24 @@ textarea:focus{outline:none;border-color:var(--pink-d);box-shadow:0 0 0 4px colo
 .btn.accent{background:var(--c-acc);color:var(--c-on)}
 .btn.ghost{background:color-mix(in srgb,var(--c-surface) 80%,transparent)}
 select{font:inherit;color:var(--ink);width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface-solid)}
+/* Вибір вікторини: категорії-предмети, що розгортаються; кути 18 = 6 + 12 */
+.cats{display:flex;flex-direction:column;gap:8px}
+.cat{border:1.5px solid var(--line);border-radius:18px;background:var(--surface-solid);overflow:hidden}
+.cat summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px 8px 16px;cursor:pointer;list-style:none;font-weight:800}
+.cat summary::-webkit-details-marker{display:none}
+.cat summary span{flex:1}
+.cat summary small{color:var(--muted);font-weight:700;font-size:14px;text-align:right}
+.cat.has summary small{color:var(--c-prim);max-width:48%}
+.cat summary svg{width:20px;height:20px;flex:none;transition:transform .2s}
+.cat[open] summary svg{transform:rotate(180deg)}
+.cat summary:focus-visible{outline:3px solid var(--c-prim);outline-offset:-3px;border-radius:18px}
+.cat-list{display:flex;flex-direction:column;gap:4px;padding:0 6px 6px}
+.cat-list button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 12px;border-radius:12px;background:var(--c-card2);color:var(--ink);font:inherit;font-weight:700;text-align:left}
+.cat-list button span{flex:1}
+.cat-list button small{color:var(--muted);font-size:13px;white-space:nowrap}
+.cat-list button[aria-pressed=true]{background:var(--c-prim);color:var(--c-on)}
+.cat-list button[aria-pressed=true] small{color:inherit}
+@media(prefers-reduced-motion:reduce){.cat summary svg{transition:none}}
 .howto{font-size:14px;color:var(--muted)}
 .howto summary{cursor:pointer;color:var(--ink);font-weight:800}
 .howto p{margin:8px 0 0}
@@ -394,7 +412,7 @@ const TEMPLATE_EN = [
   {q:'An octopus has ___ hearts.', a:'three', d:'two'}
 ];
 const BUILTINS = [
-  {id:'template', n:['Пробний шаблон','Sample quiz'], uk:TEMPLATE_UK, en:TEMPLATE_EN},
+  {id:'template', cat:'mix', n:['Пробний шаблон','Sample quiz'], uk:TEMPLATE_UK, en:TEMPLATE_EN},
   {id:'tpl-pc', n:["Комп'ютери й техніка",'Computers and gadgets'], uk:[
     {q:'Перший комп\'ютерний «баг» 1947 року був ___.', a:'справжньою міллю, що застрягла в реле', d:'тарганом у перфокарті'},
     {q:'Першу комп\'ютерну мишу Дугласа Енгельбарта зробили з ___.', a:'дерева', d:'слонової кістки'},
@@ -489,7 +507,206 @@ const BUILTINS = [
     {q:'The 256th day of the year is ___.', a:'Programmers\' Day, because 256 = 2⁸', d:'System Administrator Day'},
     {q:'The "Address" programming language was created in 1955 by ___.', a:'Ukrainian scientist Kateryna Yushchenko', d:'a team of IBM engineers'},
     {q:'MESM, one of the first computers in Europe, was built ___.', a:'in Kyiv under Serhiy Lebedev', d:'in Warsaw'}
+  ]},
+  {id:'tpl-geo-world', cat:'geo', n:['Країни й міста','Countries and cities'], uk:[
+    {q:'Столиця Австралії — ___.', a:'Канберра', d:'Сідней'},
+    {q:'Найменша країна світу за площею — ___.', a:'Ватикан', d:'Монако'},
+    {q:'Єдина країна, прапор якої не чотирикутний, — ___.', a:'Непал', d:'Швейцарія'},
+    {q:'Стамбул розташований ___.', a:'одразу у двох частинах світу — Європі й Азії', d:'на острові посеред Чорного моря'},
+    {q:'Разом із заморськими територіями найбільше часових поясів має ___.', a:'Франція', d:'Росія'},
+    {q:'Назва «Канада» походить від слова корінних народів, яке означає ___.', a:'«село»', d:'«країна снігу»'},
+    {q:'Повна церемоніальна назва Бангкока ___.', a:'одна з найдовших назв міст у світі', d:'складається з однієї літери'},
+    {q:'Роль міських автобусів у Венеції виконують ___.', a:'річкові трамвайчики вапорето', d:'електросамокати'}
+  ], en:[
+    {q:'The capital of Australia is ___.', a:'Canberra', d:'Sydney'},
+    {q:'The smallest country in the world by area is ___.', a:'Vatican City', d:'Monaco'},
+    {q:'The only country whose flag is not four-sided is ___.', a:'Nepal', d:'Switzerland'},
+    {q:'Istanbul lies ___.', a:'on two continents at once — Europe and Asia', d:'on an island in the Black Sea'},
+    {q:'Counting overseas territories, the country with the most time zones is ___.', a:'France', d:'Russia'},
+    {q:'The name "Canada" comes from an Indigenous word meaning ___.', a:'"village"', d:'"land of snow"'},
+    {q:'The full ceremonial name of Bangkok ___.', a:'is one of the longest city names in the world', d:'has just one letter'},
+    {q:'In Venice, the role of city buses is played by ___.', a:'water buses called vaporetti', d:'electric scooters'}
+  ]},
+  {id:'tpl-geo-nature', cat:'geo', n:['Природа планети','Planet Earth'], uk:[
+    {q:'Найбільша пустеля планети — ___.', a:'Антарктида', d:'Сахара'},
+    {q:'В озері Байкал міститься приблизно ___ незамерзлої прісної води поверхні Землі.', a:'п\'ята частина', d:'сота частина'},
+    {q:'Якщо міряти від підніжжя на дні океану, найвища гора — ___.', a:'Мауна-Кеа на Гаваях', d:'Кіліманджаро'},
+    {q:'Кривавий водоспад в Антарктиді червоний через ___.', a:'залізо в солоній воді', d:'червоні водорості'},
+    {q:'Найвищий водоспад світу — ___.', a:'Анхель у Венесуелі', d:'Ніагарський'},
+    {q:'Материки рухаються приблизно з такою швидкістю, з якою ___.', a:'ростуть нігті', d:'повзе равлик'},
+    {q:'Великий Бар\'єрний риф збудували ___.', a:'крихітні тварини — коралові поліпи', d:'підводні вулкани'},
+    {q:'Піском у Сахарі вкрито приблизно ___.', a:'чверть території', d:'99 % території'}
+  ], en:[
+    {q:'The largest desert on Earth is ___.', a:'Antarctica', d:'the Sahara'},
+    {q:'Lake Baikal holds about ___ of the unfrozen fresh water on the Earth\'s surface.', a:'one fifth', d:'one hundredth'},
+    {q:'Measured from its base on the ocean floor, the tallest mountain is ___.', a:'Mauna Kea in Hawaii', d:'Kilimanjaro'},
+    {q:'Blood Falls in Antarctica is red because of ___.', a:'iron in the salty water', d:'red algae'},
+    {q:'The world\'s tallest waterfall is ___.', a:'Angel Falls in Venezuela', d:'Niagara Falls'},
+    {q:'Continents move about as fast as ___.', a:'fingernails grow', d:'a snail crawls'},
+    {q:'The Great Barrier Reef was built by ___.', a:'tiny animals called coral polyps', d:'underwater volcanoes'},
+    {q:'Sand covers about ___ of the Sahara.', a:'a quarter', d:'99%'}
+  ]},
+  {id:'tpl-geo-ua', cat:'geo', n:['Україна на мапі','Ukraine on the map'], uk:[
+    {q:'Станція метро «Арсенальна» в Києві має глибину ___.', a:'понад 100 метрів', d:'близько 40 метрів'},
+    {q:'Печера Оптимістична на Тернопільщині — це ___.', a:'найдовша гіпсова печера світу', d:'найглибша шахта Європи'},
+    {q:'Найглибше природне озеро України — ___.', a:'Світязь', d:'Синевир'},
+    {q:'Олешківські піски на Херсонщині — це ___.', a:'один із найбільших піщаних масивів Європи', d:'дно висохлого моря'},
+    {q:'Гора Говерла має висоту ___.', a:'2061 метр', d:'3061 метр'},
+    {q:'Знак 1887 року, який вважають позначкою центру Європи, стоїть ___.', a:'біля села Ділове на Закарпатті', d:'на Хрещатику в Києві'},
+    {q:'Найдовша річка, що від витоку до гирла тече лише Україною, — ___.', a:'Південний Буг', d:'Дніпро'},
+    {q:'Озеро Синевир утворилося, коли ___.', a:'гірський зсув перегородив потік', d:'у кратер вулкана набралася вода'}
+  ], en:[
+    {q:'Arsenalna metro station in Kyiv is ___ deep.', a:'more than 100 metres', d:'about 40 metres'},
+    {q:'Optymistychna Cave in Ternopil region is ___.', a:'the longest gypsum cave in the world', d:'the deepest mine in Europe'},
+    {q:'The deepest natural lake in Ukraine is ___.', a:'Svitiaz', d:'Synevyr'},
+    {q:'The Oleshky Sands in Kherson region are ___.', a:'one of the largest sand areas in Europe', d:'the bed of a dried-up sea'},
+    {q:'Mount Hoverla is ___ high.', a:'2,061 metres', d:'3,061 metres'},
+    {q:'The 1887 marker known as the centre of Europe stands ___.', a:'near the village of Dilove in Zakarpattia', d:'on Khreshchatyk in Kyiv'},
+    {q:'The longest river that flows entirely within Ukraine is ___.', a:'the Southern Buh', d:'the Dnipro'},
+    {q:'Lake Synevyr formed when ___.', a:'a landslide blocked a mountain stream', d:'water filled a volcano crater'}
+  ]},
+  {id:'tpl-hist-odd', cat:'hist', n:['Дивні факти з минулого','Odd facts from the past'], uk:[
+    {q:'Клеопатра жила ближче в часі до ___, ніж до спорудження піраміди Хеопса.', a:'висадки людини на Місяць', d:'появи динозаврів'},
+    {q:'У Стародавньому Римі одяг прали за допомогою ___.', a:'людської сечі', d:'морської піни'},
+    {q:'У 1932 році австралійські військові програли «війну» ___.', a:'страусам ему', d:'кенгуру'},
+    {q:'Оксфордський університет старший за ___.', a:'імперію ацтеків', d:'Римську імперію'},
+    {q:'Насправді Наполеон був заввишки ___.', a:'близько 170 см — звичайний зріст для його часу', d:'близько 145 см'},
+    {q:'Справжні шоломи вікінгів ___.', a:'не мали рогів', d:'прикрашали рогами лося'},
+    {q:'Піраміда Хеопса залишалася найвищою спорудою світу ___.', a:'понад 3800 років', d:'близько 200 років'},
+    {q:'Помідори в Європі довго ___.', a:'вважали отруйними', d:'використовували замість грошей'}
+  ], en:[
+    {q:'Cleopatra lived closer in time to ___ than to the building of the Great Pyramid.', a:'the Moon landing', d:'the dinosaurs'},
+    {q:'In ancient Rome, clothes were washed with ___.', a:'human urine', d:'sea foam'},
+    {q:'In 1932, Australian soldiers lost a "war" against ___.', a:'emus', d:'kangaroos'},
+    {q:'Oxford University is older than ___.', a:'the Aztec Empire', d:'the Roman Empire'},
+    {q:'Napoleon was actually ___ tall.', a:'about 170 cm, average for his time', d:'about 145 cm'},
+    {q:'Real Viking helmets ___.', a:'had no horns', d:'were decorated with moose antlers'},
+    {q:'The Great Pyramid was the tallest structure in the world for ___.', a:'more than 3,800 years', d:'about 200 years'},
+    {q:'For a long time, tomatoes in Europe were ___.', a:'thought to be poisonous', d:'used as money'}
+  ]},
+  {id:'tpl-hist-ua', cat:'hist', n:['Історія України','History of Ukraine'], uk:[
+    {q:'Донька Ярослава Мудрого Анна стала королевою ___.', a:'Франції', d:'Англії'},
+    {q:'Конституцію Пилипа Орлика уклали ___.', a:'1710 року, раніше за Конституцію США', d:'1810 року, після перемоги над Наполеоном'},
+    {q:'Мелодію «Щедрика» Леонтовича у світі знають як ___.', a:'Carol of the Bells', d:'Jingle Bells'},
+    {q:'Золоту скіфську пектораль знайшли ___.', a:'1971 року в кургані Товста Могила', d:'на дні Дніпра під час будівництва мосту'},
+    {q:'До бортів козацьких чайок прив\'язували ___.', a:'в\'язки очерету, щоб човен не тонув', d:'мідні листи від ядер'},
+    {q:'Археологи вважають, що трипільці час від часу ___.', a:'спалювали власні поселення', d:'будували піраміди'},
+    {q:'Киянин Ігор Сікорський прославився у США як творець ___.', a:'гелікоптерів', d:'підводних човнів'},
+    {q:'У народній пісні Сагайдачний проміняв жінку на ___.', a:'тютюн та люльку', d:'коня й шаблю'}
+  ], en:[
+    {q:'Anna, daughter of Yaroslav the Wise, became Queen of ___.', a:'France', d:'England'},
+    {q:'Pylyp Orlyk\'s Constitution was written in ___.', a:'1710, before the US Constitution', d:'1810, after the victory over Napoleon'},
+    {q:'Leontovych\'s "Shchedryk" is known around the world as ___.', a:'Carol of the Bells', d:'Jingle Bells'},
+    {q:'The golden Scythian pectoral was found ___.', a:'in 1971 in the Tovsta Mohyla burial mound', d:'at the bottom of the Dnipro during bridge building'},
+    {q:'To the sides of their chaika boats, Cossacks tied ___.', a:'bundles of reeds to keep them afloat', d:'copper sheets against cannonballs'},
+    {q:'Archaeologists believe that from time to time the Trypillians ___.', a:'burned down their own settlements', d:'built pyramids'},
+    {q:'Kyiv-born Igor Sikorsky became famous in the USA for making ___.', a:'helicopters', d:'submarines'},
+    {q:'In a folk song, Sahaidachny traded his wife for ___.', a:'tobacco and a pipe', d:'a horse and a sabre'}
+  ]},
+  {id:'tpl-hist-inv', cat:'hist', n:['Винаходи й відкриття','Inventions and discoveries'], uk:[
+    {q:'Консервний ніж винайшли ___.', a:'майже на 50 років пізніше за консервну банку', d:'за 10 років до консервної банки'},
+    {q:'Пеніцилін відкрили завдяки ___.', a:'плісняві в забутій лабораторній чашці', d:'укусу бджоли'},
+    {q:'Ідея мікрохвильовки з\'явилася, коли в інженера ___.', a:'розтанув солодкий батончик у кишені', d:'закипів чай на підвіконні'},
+    {q:'Кока-колу придумав ___.', a:'аптекар', d:'кондитер'},
+    {q:'Застібку-липучку придумали, розглядаючи ___.', a:'реп\'яхи на собачій шерсті', d:'лапки гекона'},
+    {q:'Клейкі папірці-стікери з\'явилися завдяки ___.', a:'невдалому, надто слабкому клею', d:'розтопленій жувальній гумці'},
+    {q:'Перший політ літака братів Райт тривав ___.', a:'12 секунд', d:'12 хвилин'},
+    {q:'Найдавнішу збережену фотографію з натури знімали ___.', a:'щонайменше кілька годин', d:'одну секунду'}
+  ], en:[
+    {q:'The can opener was invented ___.', a:'almost 50 years after the tin can', d:'10 years before the tin can'},
+    {q:'Penicillin was discovered thanks to ___.', a:'mould in a forgotten lab dish', d:'a bee sting'},
+    {q:'The idea of the microwave oven came when an engineer noticed ___.', a:'a sweet bar melting in his pocket', d:'tea boiling on the windowsill'},
+    {q:'Coca-Cola was invented by ___.', a:'a pharmacist', d:'a pastry chef'},
+    {q:'Velcro was invented after looking closely at ___.', a:'burrs stuck in a dog\'s fur', d:'a gecko\'s feet'},
+    {q:'Sticky notes appeared thanks to ___.', a:'a failed glue that was too weak', d:'melted chewing gum'},
+    {q:'The Wright brothers\' first flight lasted ___.', a:'12 seconds', d:'12 minutes'},
+    {q:'The oldest surviving photograph of a real scene took ___.', a:'at least several hours', d:'one second'}
+  ]},
+  {id:'tpl-math-num', cat:'math', n:['Дивовижні числа','Amazing numbers'], uk:[
+    {q:'Знак «=» складається з двох ліній, бо його автор вважав, що ___.', a:'немає нічого рівнішого за дві паралельні лінії', d:'так виглядають шальки терезів'},
+    {q:'Сума всіх чисел від 1 до 100 дорівнює ___.', a:'5050', d:'5000'},
+    {q:'Серед 23 випадкових людей шанс, що у двох день народження збігається, ___.', a:'трохи більший за 50 %', d:'менший за 5 %'},
+    {q:'Якби аркуш паперу вдалося скласти навпіл 42 рази, його товщина ___.', a:'перевищила б відстань до Місяця', d:'зрівнялася б з Ейфелевою вежею'},
+    {q:'Гугол — це ___.', a:'одиниця зі ста нулями', d:'мільйон мільйонів'},
+    {q:'Якщо 111 111 111 помножити саме на себе, вийде ___.', a:'12 345 678 987 654 321', d:'111 111 111 111 111 111'},
+    {q:'Способів перетасувати колоду з 52 карт ___.', a:'більше, ніж атомів на Землі', d:'рівно 52 мільйони'},
+    {q:'Цифри, які ми називаємо арабськими, придумали ___.', a:'в Індії', d:'в Єгипті'}
+  ], en:[
+    {q:'The "=" sign has two lines because its author thought that ___.', a:'nothing is more equal than two parallel lines', d:'it looks like a pair of scales'},
+    {q:'The sum of all numbers from 1 to 100 is ___.', a:'5050', d:'5000'},
+    {q:'Among 23 random people, the chance that two share a birthday is ___.', a:'slightly over 50%', d:'under 5%'},
+    {q:'If you could fold a sheet of paper in half 42 times, it would be ___.', a:'thicker than the distance to the Moon', d:'as thick as the Eiffel Tower is tall'},
+    {q:'A googol is ___.', a:'a one followed by a hundred zeros', d:'a million millions'},
+    {q:'111,111,111 multiplied by itself gives ___.', a:'12,345,678,987,654,321', d:'111,111,111,111,111,111'},
+    {q:'The number of ways to shuffle a 52-card deck is ___.', a:'greater than the number of atoms on Earth', d:'exactly 52 million'},
+    {q:'The digits we call Arabic were invented in ___.', a:'India', d:'Egypt'}
+  ]},
+  {id:'tpl-math-geo', cat:'math', n:['Фігури й математики','Shapes and mathematicians'], uk:[
+    {q:'Бджоли будують шестикутні стільники, бо ___.', a:'так іде найменше воску', d:'у бджоли шість ніг'},
+    {q:'Кругла кришка люка зручна тим, що ___.', a:'не може впасти в отвір', d:'завжди вказує на північ'},
+    {q:'Стрічка Мебіуса має ___.', a:'лише одну сторону', d:'чотири сторони'},
+    {q:'Класичний футбольний м\'яч зшитий із ___.', a:'12 п\'ятикутників і 20 шестикутників', d:'32 шестикутників'},
+    {q:'Українка Марина В\'язовська отримала медаль Філдса за ___.', a:'найщільніше пакування куль у восьмивимірному просторі', d:'доведення великої теореми Ферма'},
+    {q:'За легендою, Архімед вигукнув «Еврика!», коли ___.', a:'сидів у ванні', d:'отримав яблуком по голові'},
+    {q:'За переказами, учням Піфагора заборонялося їсти ___.', a:'боби', d:'рибу по п\'ятницях'},
+    {q:'Велика теорема Ферма чекала на доведення ___.', a:'понад 350 років', d:'5 років'}
+  ], en:[
+    {q:'Bees build hexagonal cells because ___.', a:'it uses the least wax', d:'a bee has six legs'},
+    {q:'A round manhole cover is handy because it ___.', a:'cannot fall into the hole', d:'always points north'},
+    {q:'A Möbius strip has ___.', a:'only one side', d:'four sides'},
+    {q:'A classic football is made of ___.', a:'12 pentagons and 20 hexagons', d:'32 hexagons'},
+    {q:'Ukrainian Maryna Viazovska won the Fields Medal for ___.', a:'the densest sphere packing in eight dimensions', d:'proving Fermat\'s Last Theorem'},
+    {q:'According to legend, Archimedes shouted "Eureka!" when he ___.', a:'was sitting in a bath', d:'was hit on the head by an apple'},
+    {q:'According to legend, followers of Pythagoras were forbidden to eat ___.', a:'beans', d:'fish on Fridays'},
+    {q:'Fermat\'s Last Theorem waited ___ for a proof.', a:'more than 350 years', d:'5 years'}
+  ]},
+  {id:'tpl-ukr-lang', cat:'ukr', n:['Слова й мова','Words and language'], uk:[
+    {q:'Найуживаніша літера в українській мові — ___.', a:'«о»', d:'«и»'},
+    {q:'Українська абетка має ___.', a:'33 літери', d:'29 літер'},
+    {q:'Літеру «ґ» ___.', a:'вилучили з абетки 1933 року й повернули 1990-го', d:'придумали 2019 року'},
+    {q:'Вислів «бити байдики» пов\'язують із ___.', a:'розколюванням дерев\'яних цурок', d:'грою на барабані'},
+    {q:'Сьомий відмінок української мови — ___.', a:'кличний', d:'питальний'},
+    {q:'Слово «ведмідь» первісно означало ___.', a:'«той, хто їсть мед»', d:'«той, хто відає, де мед»'},
+    {q:'Хорвати словом listopad називають ___.', a:'жовтень', d:'листочок паперу'},
+    {q:'Місяць лютий отримав назву через ___.', a:'люті морози', d:'злих вовків'}
+  ], en:[
+    {q:'The most common letter in Ukrainian is ___.', a:'"о"', d:'"и"'},
+    {q:'The Ukrainian alphabet has ___.', a:'33 letters', d:'29 letters'},
+    {q:'The letter "ґ" was ___.', a:'removed from the alphabet in 1933 and returned in 1990', d:'invented in 2019'},
+    {q:'The Ukrainian idiom "to beat baidyky" (to idle) is linked to ___.', a:'splitting small blocks of wood', d:'playing the drums'},
+    {q:'The seventh case in Ukrainian is ___.', a:'the vocative', d:'the interrogative'},
+    {q:'The Ukrainian word for bear, "vedmid", originally meant ___.', a:'"the one who eats honey"', d:'"the one who knows where honey is"'},
+    {q:'In Croatian, "listopad" (Ukrainian for November) means ___.', a:'October', d:'a sheet of paper'},
+    {q:'The Ukrainian name for February, "liutyi", comes from ___.', a:'fierce frosts', d:'angry wolves'}
+  ]},
+  {id:'tpl-ukr-lit', cat:'ukr', n:['Письменники й твори','Writers and books'], uk:[
+    {q:'Щоб викупити Шевченка з кріпацтва, у лотерею розіграли ___.', a:'портрет поета Жуковського', d:'перший примірник «Кобзаря»'},
+    {q:'Справжнє ім\'я Лесі Українки — ___.', a:'Лариса Косач', d:'Олександра Українська'},
+    {q:'«Енеїда» Котляревського стала першою ___.', a:'книжкою, надрукованою живою українською мовою', d:'українською газетою'},
+    {q:'Під псевдонімом Марко Вовчок писала ___.', a:'жінка — Марія Вілінська', d:'ціла група студентів'},
+    {q:'Справжнє ім\'я гумориста Остапа Вишні — ___.', a:'Павло Губенко', d:'Остап Черешня'},
+    {q:'На початку «Тореадорів з Васюківки» хлопці ___.', a:'копають метро під свинарником', d:'тікають на острів'},
+    {q:'Пам\'ятників Тарасові Шевченку у світі ___.', a:'понад тисячу', d:'близько п\'ятдесяти'},
+    {q:'У «Лисі Микиті» Франка лис обдурив ведмедя, пообіцявши йому ___.', a:'мед', d:'золоту рибку'}
+  ], en:[
+    {q:'To buy Shevchenko out of serfdom, his friends raffled ___.', a:'a portrait of the poet Zhukovsky', d:'the first copy of "Kobzar"'},
+    {q:'Lesya Ukrainka\'s real name was ___.', a:'Larysa Kosach', d:'Oleksandra Ukrainska'},
+    {q:'Kotliarevsky\'s "Eneida" was the first ___.', a:'book printed in the living Ukrainian language', d:'Ukrainian newspaper'},
+    {q:'The pen name Marko Vovchok belonged to ___.', a:'a woman, Mariia Vilinska', d:'a whole group of students'},
+    {q:'The real name of the humorist Ostap Vyshnia was ___.', a:'Pavlo Hubenko', d:'Ostap Chereshnia'},
+    {q:'At the start of "Toreadors from Vasiukivka", the boys ___.', a:'dig a metro under a pigsty', d:'run away to an island'},
+    {q:'Around the world there are ___ monuments to Taras Shevchenko.', a:'more than a thousand', d:'about fifty'},
+    {q:'In Franko\'s "Fox Mykyta", the fox tricks the bear by promising him ___.', a:'honey', d:'a goldfish'}
   ]}
+];
+// Предмети в лобі: вікторини без cat — інформатика
+const CATS = [
+  {id:'info', n:['Інформатика','Computer science']},
+  {id:'geo', n:['Географія','Geography']},
+  {id:'hist', n:['Історія','History']},
+  {id:'math', n:['Математика','Maths']},
+  {id:'ukr', n:['Українська мова й література','Ukrainian language and literature']},
+  {id:'mix', n:['Про все на світі','A bit of everything']}
 ];
 const builtin = id => BUILTINS.find(b => b.id === id);
 const template = (id = 'template') => { const b = builtin(id) || BUILTINS[0]; return LANG === 'en' ? b.en : b.uk; };
@@ -1103,10 +1320,19 @@ async function findRoom(code){
 }
 
 // Quiz choice for the room lobby.
-const quizOptions = () => {
+let openCat;  // яку категорію розгорнуто: лобі перемальовується, коли заходять гравці
+const quizPicker = () => {
   const pick = store.get('ts-pick-' + room?.code) || activeId();
-  const opts = [...BUILTINS.map(b => [b.id, builtinName(b.id), template(b.id).length]), ...getQuizzes().map(z => [z.id, z.name, z.questions.length])];
-  return opts.map(([id, name, n]) => `<option value="${esc(id)}" ${id === pick ? 'selected' : ''}>${esc(name)} (${qCount(n)})</option>`).join('');
+  const cats = CATS.map(c => [c.id, L(c.n[0], c.n[1]), BUILTINS.filter(b => (b.cat || 'info') === c.id).map(b => [b.id, builtinName(b.id), template(b.id).length])]);
+  const mine = getQuizzes().map(z => [z.id, z.name, z.questions.length]);
+  if (mine.length) cats.unshift(['mine', L('Мої вікторини', 'My quizzes'), mine]);
+  if (openCat === undefined) openCat = cats.find(c => c[2].some(z => z[0] === pick))?.[0] || '';
+  return `<div class="cats">${cats.map(([id, name, list]) => {
+    const on = list.find(z => z[0] === pick);
+    return `<details class="cat ${on ? 'has' : ''}" data-cat="${id}" ${id === openCat ? 'open' : ''}>
+      <summary><span>${name}</span><small>${on ? esc(on[1]) : list.length}</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+      <div class="cat-list">${list.map(([zid, n, k]) => `<button data-quiz="${esc(zid)}" aria-pressed="${zid === pick}"><span>${esc(n)}</span><small>${qCount(k)}</small></button>`).join('')}</div>
+    </details>`; }).join('')}</div>`;
 };
 async function pickQuiz(id){
   const z = builtin(id) ? { name: builtinToken(id), questions: template(id) } : getQuizzes().find(x => x.id === id);
@@ -1118,6 +1344,7 @@ async function pickQuiz(id){
 }
 
 async function createRoom(){
+  openCat = undefined;
   const code = String(Math.floor(100000 + Math.random() * 900000)), key = uuid();
   const quiz = activeQuiz() || template(activeId());
   const quizName = builtin(activeId()) ? builtinToken(activeId()) : (getQuizzes().find(x => x.id === activeId())?.name || '');  // порожньо = шаблон, назву кожен бачить своєю мовою
@@ -1325,7 +1552,7 @@ function hostView(){
         ${playerList()}
       </div>
       <div class="stack"><h2>${L('Вікторина', 'Quiz')}</h2>
-        <select id="quizPick">${quizOptions()}</select>
+        ${quizPicker()}
       </div>
       <button class="btn primary block" id="start" ${players.length < 1 ? 'disabled' : ''}>${L('Почати гру', 'Start game')}</button>
     </div>`;
@@ -1438,8 +1665,12 @@ function bindHost(){
   on('copy', async () => { await navigator.clipboard?.writeText(room.code); toast(L('Код скопійовано', 'Code copied'), true); });
   on('qr', async () => showQR());
   on('start', () => beginRound(0));
-  const pick = $('#quizPick');
-  if (pick) pick.onchange = e => act(null, () => pickQuiz(e.target.value));
+  app.querySelectorAll('[data-quiz]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-pressed') !== 'true') act(null, () => pickQuiz(b.dataset.quiz)); });
+  app.querySelectorAll('.cat summary').forEach(m => m.onclick = e => {
+    e.preventDefault();
+    const d = m.parentElement; openCat = d.open ? '' : d.dataset.cat;
+    app.querySelectorAll('.cat').forEach(x => x.open = x.dataset.cat === openCat);
+  });
   on('show', showCards);
   on('reveal', scoreRound);
   on('next', () => state.round >= totalRounds() - 1 ? updateState({ ...state, phase: 'final' }) : beginRound(state.round + 1));
