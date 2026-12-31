@@ -413,6 +413,33 @@ const TEMPLATE_EN = [
 ];
 const BUILTINS = [
   {id:'template', cat:'mix', n:['Пробний шаблон','Sample quiz'], uk:TEMPLATE_UK, en:TEMPLATE_EN},
+  {id:'tpl-newyear', cat:'ny', n:['Новорічна ніч','New Year\'s Eve'], uk:[
+    {q:'В Іспанії опівночі, під бій годинника, з\'їдають 12 ___.', a:'виноградин', d:'оливок'},
+    {q:'У Данії на щастя під дверима друзів ___.', a:'розбивають старі тарілки', d:'залишають старі черевики'},
+    {q:'В Еквадорі, щоб попрощатися зі старим роком, ___.', a:'спалюють опудала', d:'закопують старі годинники'},
+    {q:'У Бразилії опівночі загадують бажання й стрибають через ___.', a:'сім хвиль', d:'сім свічок'},
+    {q:'У Японії новорічної ночі дзвони буддійських храмів б\'ють ___.', a:'108 разів', d:'365 разів'},
+    {q:'У Шотландії перший гість у новому році традиційно приносить на щастя ___.', a:'шматок вугілля', d:'стару підкову'},
+    {q:'Першими на планеті Новий рік зустрічають жителі ___.', a:'острова Кіритіматі в Кірибаті', d:'столиці Нової Зеландії'},
+    {q:'У 2011 році на Самоа не було ___.', a:'30 грудня — країна змінила часовий пояс', d:'новорічного феєрверку — його змило штормом'},
+    {q:'За одну добу екіпаж МКС може зустріти Новий рік близько ___.', a:'16 разів', d:'3 разів'},
+    {q:'Новорічна куля на Таймс-сквер у Нью-Йорку не опускалася в 1942 і 1943 роках через ___.', a:'воєнне затемнення міста', d:'страйк електриків'},
+    {q:'В Ефіопії Новий рік святкують у ___.', a:'вересні', d:'липні'},
+    {q:'У «Щедрику» Леонтовича, який світ знає як Carol of the Bells, ідеться про ___.', a:'ластівку, що прилетіла до господаря', d:'дзвони, що будять засніжене місто'}
+  ], en:[
+    {q:'In Spain, as the clock strikes midnight, people eat 12 ___.', a:'grapes', d:'olives'},
+    {q:'In Denmark, for good luck, people ___ at their friends\' doors.', a:'smash old plates', d:'leave old shoes'},
+    {q:'In Ecuador, to say goodbye to the old year, people ___.', a:'burn effigies', d:'bury old clocks'},
+    {q:'In Brazil, people make wishes at midnight while jumping over ___.', a:'seven waves', d:'seven candles'},
+    {q:'On New Year\'s Eve in Japan, Buddhist temple bells ring ___.', a:'108 times', d:'365 times'},
+    {q:'In Scotland, the first guest of the new year traditionally brings ___ for luck.', a:'a lump of coal', d:'an old horseshoe'},
+    {q:'The first people on Earth to greet the New Year live ___.', a:'on Kiritimati island in Kiribati', d:'in the capital of New Zealand'},
+    {q:'In 2011, Samoa did not have ___.', a:'December 30, because it changed its time zone', d:'New Year fireworks, because a storm washed them away'},
+    {q:'In a single day, the ISS crew can greet the New Year about ___.', a:'16 times', d:'3 times'},
+    {q:'The Times Square ball in New York did not drop in 1942 and 1943 because of ___.', a:'the wartime dimout', d:'an electricians\' strike'},
+    {q:'In Ethiopia, New Year is celebrated in ___.', a:'September', d:'July'},
+    {q:'The original Ukrainian "Shchedryk", known worldwide as Carol of the Bells, is about ___.', a:'a swallow visiting the master of the house', d:'bells waking up a snowy town'}
+  ]},
   {id:'tpl-pc', n:["Комп'ютери й техніка",'Computers and gadgets'], uk:[
     {q:'Перший комп\'ютерний «баг» 1947 року був ___.', a:'справжньою міллю, що застрягла в реле', d:'тарганом у перфокарті'},
     {q:'Першу комп\'ютерну мишу Дугласа Енгельбарта зробили з ___.', a:'дерева', d:'слонової кістки'},
@@ -701,6 +728,7 @@ const BUILTINS = [
 ];
 // Предмети в лобі: вікторини без cat — інформатика
 const CATS = [
+  {id:'ny', n:['Новий рік','New Year']},
   {id:'info', n:['Інформатика','Computer science']},
   {id:'geo', n:['Географія','Geography']},
   {id:'hist', n:['Історія','History']},
@@ -1103,7 +1131,15 @@ function editorList(){
       <button class="btn primary block" data-act="new">${L('Створити вручну', 'Create manually')}</button>
       <button class="btn ghost block" id="openGuide">${L('Створити у своєму ШІ-чаті без ключа', 'Create in your own AI chat, no key')}</button>
     </div>
-    ${getQuizzes().length ? `<div class="card">
+    <div class="card">
+      <h2>${L('З готового шаблону', 'From a template')}</h2>
+      <p class="lead">${L('Переглянь, зміни або додай питання і збережи як свій шаблон.', 'View it, change or add questions and save it as your own template.')}</p>
+      <div class="cats">${CATS.map(c => { const list = BUILTINS.filter(b => (b.cat || 'info') === c.id); return `<details class="cat" name="tpl">
+        <summary><span>${L(c.n[0], c.n[1])}</span><small>${list.length}</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="cat-list">${list.map(b => `<button data-act="copy" data-id="${b.id}"><span>${builtinName(b.id)}</span><small>${qCount(template(b.id).length)}</small></button>`).join('')}</div>
+      </details>`; }).join('')}</div>
+    </div>
+    ${getQuizzes().length ? `<div class="card" id="mine">
       <h2>${L('Мої вікторини', 'My quizzes')}</h2>
       ${getQuizzes().map(z => `<div class="row between"><span>${esc(z.name)} · ${qCount(z.questions.length)}</span></div>
         <div class="row">
@@ -1185,7 +1221,7 @@ function editorAction(act, id){
     return editorList();
   }
   if (act === 'edit'){ const z = find(id); if (z) openDraft(z.id, z.name, z.questions); return; }
-  if (act === 'copy'){ return openDraft(null, L('Копія шаблону', 'Template copy'), template()); }
+  if (act === 'copy'){ return openDraft(null, `${builtinName(id)} (${L('мій шаблон', 'my template')})`, template(id), true); }
   if (act === 'export'){
     const z = builtin(id) ? { name: builtinName(id), questions: template(id) } : find(id);
     if (z) download(safeName(z.name) + '.txt', toTxt(z.questions), 'text/plain;charset=utf-8');
@@ -1214,9 +1250,9 @@ async function importFile(file){
   } catch (e) { toast(L('Не вдалося прочитати файл: ', 'Could not read the file: ') + e.message); }
 }
 
-function openDraft(id, name, questions){
-  ed = { id, name, questions: questions.length ? questions.map(cleanQ) : [emptyQ()] };
-  renderEditor();
+function openDraft(id, name, questions, tpl = false){  // tpl: чернетка з готового шаблону, сам шаблон не змінюється
+  ed = { id, name, tpl, questions: questions.length ? questions.map(cleanQ) : [emptyQ()] };
+  renderEditor(); scrollTo(0, 0);
 }
 
 // Copies what is typed in the fields back into the draft before any change.
@@ -1235,7 +1271,7 @@ function renderEditor(){
   view = renderEditor;
   const warns = checkQuiz(ed.questions);
   app.innerHTML = `<div class="screen enter">
-    <div class="head"><span class="kicker">${ed.id ? L('Редагування', 'Editing') : L('Нова вікторина', 'New quiz')}</span><h1>${L('Питань', 'Questions')}: ${ed.questions.length}</h1></div>
+    <div class="head"><span class="kicker">${ed.id ? L('Редагування', 'Editing') : ed.tpl ? L('Готовий шаблон', 'Template') : L('Нова вікторина', 'New quiz')}</span><h1>${L('Питань', 'Questions')}: ${ed.questions.length}</h1></div>
     <div class="card"><label class="lbl" for="edName">${L('Назва', 'Name')}</label><input id="edName" maxlength="60" value="${esc(ed.name)}"></div>
     ${ed.questions.map((x, i) => `
       <div class="card ed-item" data-i="${i}">
@@ -1250,7 +1286,7 @@ function renderEditor(){
       </div>`).join('')}
     ${warns.length ? `<div class="warn">${warns.map(esc).join('<br>')}</div>` : ''}
     <button class="btn ghost block" id="addQ">+ ${L('Додати питання', 'Add question')}</button>
-    <button class="btn primary block" id="saveQ">${L('Зберегти', 'Save')}</button>
+    <button class="btn primary block" id="saveQ">${ed.tpl ? L('Зберегти як власний шаблон', 'Save as my template') : L('Зберегти', 'Save')}</button>
     <div class="row">
       <button class="btn ghost sm" id="expTxt">${L('Експорт', 'Export')} .txt</button>
       <button class="btn ghost sm" id="expJson">${L('Експорт', 'Export')} .json</button>
@@ -1278,8 +1314,9 @@ function saveDraft(){
   const i = list.findIndex(x => x.id === id);
   if (i >= 0) list[i] = item; else list.push(item);
   saveQuizzes(list);
-  toast(L('Збережено', 'Saved'), true);
+  toast(L('Збережено в «Мої вікторини»', 'Saved to “My quizzes”'), true);
   editorList();
+  $('#mine')?.scrollIntoView({ block: 'center' });
 }
 
 /* ---------- home ---------- */
